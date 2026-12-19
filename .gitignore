@@ -30,3 +30,9 @@ GEMINI.md
 .env
 .env.local
 .env.*.local
+
+# Testing & Reports
+playwright-report/
+test-results/
+coverage/
+.e2e-dist/

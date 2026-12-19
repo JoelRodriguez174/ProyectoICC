@@ -1,5 +1,3 @@
-import React from 'react'
-
 const ChurchMap = ({ mapUrl }) => {
   return (
     <div className="lg:col-span-2 h-[600px] border-4 border-black p-2 bg-white">

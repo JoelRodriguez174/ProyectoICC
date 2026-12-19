@@ -1,5 +1,3 @@
-import React from 'react'
-
 const Vision = () => {
   return (
     <section className="py-32 px-6 bg-white">

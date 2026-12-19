@@ -1,8 +1,20 @@
-import React, { useState, useEffect } from 'react'
+import { useState, useEffect } from 'react'
 import { Users, Heart, Shield, MapPin } from 'lucide-react'
 import useStore from '../store/useStore'
+import useScrollReveal from '../hooks/useScrollReveal'
+import usePageMeta from '../hooks/usePageMeta'
+import { sanitizeImageUrl } from '../utils/urlSanitizer'
+
+const DEFAULT_CHURCH_IMAGE =
+  'https://images.unsplash.com/photo-1478147427282-58a87a120781?auto=format&fit=crop&fm=webp&q=80&w=1000'
 
 const About = () => {
+  usePageMeta(
+    'Sobre Nosotros',
+    'Conoce la historia, misión, valores y las iglesias que forman parte de la familia Casa del Alfarero.'
+  )
+  useScrollReveal()
+
   const { churches, fetchChurches, isLoadingChurches } = useStore()
   const [selectedChurch, setSelectedChurch] = useState(null)
 
@@ -11,48 +23,30 @@ const About = () => {
   }, [fetchChurches])
 
   useEffect(() => {
-    if (churches && churches.length > 0 && !selectedChurch) {
+    if (churches.length > 0 && !selectedChurch) {
       setSelectedChurch(churches[0])
     }
   }, [churches, selectedChurch])
-
-  // Configuración de animaciones de scroll
-  useEffect(() => {
-    const observerOptions = {
-      threshold: 0.1
-    }
-
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('reveal-active')
-        }
-      })
-    }, observerOptions)
-
-    const revealElements = document.querySelectorAll('.reveal')
-    revealElements.forEach(el => observer.observe(el))
-
-    return () => observer.disconnect()
-  }, [])
 
   return (
     <div className="relative min-h-screen w-full flex flex-col">
       {/* Fixed Background Image */}
       <div className="fixed inset-0 z-0">
         <img
-          src="https://images.unsplash.com/photo-1544427920-c49ccfb85579?auto=format&fit=crop&q=80&w=2000"
+          src="https://images.unsplash.com/photo-1544427920-c49ccfb85579?auto=format&fit=crop&fm=webp&q=80&w=2000"
           alt="Sobre Nosotros"
           className="w-full h-full object-cover grayscale brightness-50"
         />
-        <div className="absolute inset-0 bg-black/60"></div>
+        <div className="absolute inset-0 bg-black/60" />
       </div>
 
       {/* Main Content */}
       <div className="relative z-10 flex-1 pt-32 pb-24 px-4 md:px-12 max-w-7xl mx-auto w-full">
         {/* Title Section */}
         <div className="text-center mb-16">
-          <h1 className="text-5xl md:text-8xl font-black text-white uppercase tracking-tighter mb-4">Sobre Nosotros</h1>
+          <h1 className="text-5xl md:text-8xl font-black text-white uppercase tracking-tighter mb-4">
+            Sobre Nosotros
+          </h1>
           <p className="text-white/60 text-lg md:text-xl font-medium max-w-2xl mx-auto uppercase tracking-widest">
             Nuestra historia, nuestra misión y nuestra familia.
           </p>
@@ -85,7 +79,7 @@ const About = () => {
           </div>
         </div>
 
-        {/* Secciones de Iglesias / Sedes desde Supabase BD */}
+        {/* Secciones de Iglesias / Sedes */}
         <div className="bg-black/60 border-2 border-white/10 p-6 md:p-12 backdrop-blur-md text-white mb-24 reveal">
           <div className="mb-10">
             <span className="text-[10px] font-black uppercase tracking-[0.4em] text-gray-400">Nuestra Presencia</span>
@@ -96,25 +90,27 @@ const About = () => {
 
           {isLoadingChurches ? (
             <div className="py-16 text-center text-white/50 font-bold uppercase tracking-widest animate-pulse">
-              Cargando iglesias desde la base de datos...
+              Cargando iglesias...
             </div>
           ) : churches.length === 0 ? (
-            <div className="py-16 text-center text-white/40 font-bold uppercase tracking-widest border border-white/10 p-8">
-              No hay ubicaciones registradas en la base de datos de Supabase (Tabla `churches`).
+            <div className="py-16 text-center text-white/50 font-bold uppercase tracking-widest border border-white/10 p-8">
+              Próximamente publicaremos nuestras sedes e iglesias hermanas.
             </div>
           ) : (
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-12 items-start">
-              {/* Lista de Iglesias de la BD (1/3 Width) */}
               <div className="flex flex-col gap-3 max-h-[300px] lg:max-h-[480px] overflow-y-auto scrollbar-dark pr-2">
                 {churches.map((church) => {
-                  const isSelected = selectedChurch && (selectedChurch.id === church.id || selectedChurch.name === church.name)
+                  const isSelected =
+                    selectedChurch && (selectedChurch.id === church.id || selectedChurch.name === church.name)
                   return (
                     <button
+                      type="button"
                       key={church.id || church.name}
                       onClick={() => setSelectedChurch(church)}
+                      aria-pressed={Boolean(isSelected)}
                       className={`text-left px-5 py-4 font-black uppercase tracking-widest text-[11px] border-2 transition-all duration-300 ${
-                        isSelected 
-                          ? 'bg-white text-black border-white shadow-[6px_6px_0px_0px_rgba(255,255,255,0.2)]' 
+                        isSelected
+                          ? 'bg-white text-black border-white shadow-[6px_6px_0px_0px_rgba(255,255,255,0.2)]'
                           : 'bg-transparent text-white border-white/20 hover:border-white/60'
                       }`}
                     >
@@ -124,21 +120,18 @@ const About = () => {
                 })}
               </div>
 
-              {/* Detalle de la Iglesia seleccionada desde la BD (2/3 Width) */}
               {selectedChurch && (
                 <div className="lg:col-span-2 bg-zinc-950/40 border border-white/10 p-6 md:p-8 flex flex-col md:flex-row gap-8 shadow-2xl">
-                  
-                  {/* Foto de la Sede */}
                   <div className="w-full md:w-1/2 aspect-[4/3] md:aspect-[3/4] overflow-hidden border border-white/10 relative group bg-neutral-900">
-                    <img 
-                      src={selectedChurch.image || "https://images.unsplash.com/photo-1478147427282-58a87a120781?auto=format&fit=crop&q=80&w=1000"} 
-                      alt={selectedChurch.name} 
+                    <img
+                      src={sanitizeImageUrl(selectedChurch.image, DEFAULT_CHURCH_IMAGE)}
+                      alt={selectedChurch.name}
+                      loading="lazy"
                       className="w-full h-full object-cover grayscale group-hover:grayscale-0 group-hover:scale-105 transition-all duration-700 ease-out"
                     />
                     <div className="absolute inset-0 bg-black/20 group-hover:bg-transparent transition-colors duration-500" />
                   </div>
 
-                  {/* Descripción de la Sede */}
                   <div className="w-full md:w-1/2 flex flex-col justify-between">
                     <div>
                       <h3 className="text-2xl md:text-3xl font-black uppercase tracking-tighter leading-tight mb-2">
@@ -157,7 +150,6 @@ const About = () => {
                       )}
                     </div>
                   </div>
-
                 </div>
               )}
             </div>
@@ -170,21 +162,21 @@ const About = () => {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-12 text-center">
             <div>
               <div className="flex justify-center mb-6 text-white">
-                <Heart size={48} />
+                <Heart size={48} aria-hidden="true" />
               </div>
               <h3 className="text-xl font-black uppercase mb-4">Amor Genuino</h3>
               <p className="text-white/60 font-medium">Reflejamos el amor de Cristo en cada acción y relación.</p>
             </div>
             <div>
               <div className="flex justify-center mb-6 text-white">
-                <Shield size={48} />
+                <Shield size={48} aria-hidden="true" />
               </div>
               <h3 className="text-xl font-black uppercase mb-4">Integridad Bíblica</h3>
               <p className="text-white/60 font-medium">La Palabra de Dios es nuestra guía absoluta y fundamento.</p>
             </div>
             <div>
               <div className="flex justify-center mb-6 text-white">
-                <Users size={48} />
+                <Users size={48} aria-hidden="true" />
               </div>
               <h3 className="text-xl font-black uppercase mb-4">Comunidad</h3>
               <p className="text-white/60 font-medium">Crecemos mejor cuando estamos conectados y unidos.</p>

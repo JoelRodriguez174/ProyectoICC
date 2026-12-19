@@ -1,11 +1,11 @@
-import React from 'react'
-
-function Logo({ className = "w-16 h-16" }) {
+const Logo = ({ className = 'w-14 h-14' }) => {
   return (
     <img
-      src={`${import.meta.env.BASE_URL}Captura.PNG`}
-      alt="Logo Casa del Alfarero"
-      className={`${className} object-contain mix-blend-multiply`}
+      src="/logo.webp"
+      alt="Logo Iglesia Casa del Alfarero"
+      width="64"
+      height="64"
+      className={`${className} object-contain rounded-full bg-white p-0.5`}
     />
   )
 }

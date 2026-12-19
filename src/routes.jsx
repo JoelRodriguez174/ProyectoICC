@@ -1,48 +1,50 @@
-import React from 'react'
-import Home from './pages/Home'
-import Ministerios from './pages/Ministerios'
-import Contact from './pages/Contact'
-import About from './pages/About'
-import { Ubication } from './pages/Ubication'
-import MinistryDetail from './pages/MinistryDetail'
-import Calendar from './pages/Calendar'
+import { lazy } from 'react'
+
+const Home = lazy(() => import('./pages/Home'))
+const About = lazy(() => import('./pages/About'))
+const Ministerios = lazy(() => import('./pages/Ministerios'))
+const MinistryDetail = lazy(() => import('./pages/MinistryDetail'))
+const Contact = lazy(() => import('./pages/Contact'))
+const Ubication = lazy(() => import('./pages/Ubication'))
+const Calendar = lazy(() => import('./pages/Calendar'))
 
 export const routes = [
   {
     path: '/',
-    element: <Home />,
-    label: 'Inicio'
+    Component: Home,
+    label: 'Inicio',
   },
   {
     path: '/sobre-nosotros',
-    element: <About />,
-    label: 'Sobre Nosotros'
+    Component: About,
+    label: 'Sobre Nosotros',
   },
   {
     path: '/ministerios',
-    element: <Ministerios />,
-    label: 'Ministerios'
-  },
-  {
-    path: '/contacto',
-    element: <Contact />,
-    label: 'Contacto'
+    Component: Ministerios,
+    label: 'Ministerios',
   },
   {
     path: '/ubicacion',
-    element: <Ubication />,
-    label: 'Ubicacion'
+    Component: Ubication,
+    label: 'Ubicación',
   },
   {
     path: '/calendario',
-    element: <Calendar />,
-    label: 'Calendario'
+    Component: Calendar,
+    label: 'Calendario',
+  },
+  {
+    path: '/contacto',
+    Component: Contact,
+    label: 'Contacto',
   },
   {
     path: '/ministerios/:slug',
-    element: <MinistryDetail />,
+    Component: MinistryDetail,
     label: 'Detalle de Ministerio',
-    hidden: true
-  }
+    hidden: true,
+  },
 ]
 
+export const publicNavRoutes = routes.filter((route) => !route.hidden)

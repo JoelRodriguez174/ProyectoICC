@@ -10,6 +10,14 @@
   h1, h2, h3, h4, h5, h6 {
     @apply font-bold tracking-tighter uppercase;
   }
+
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible,
+  select:focus-visible {
+    @apply outline-none ring-2 ring-red-500 ring-offset-2 ring-offset-black;
+  }
 }
 
 @layer components {
@@ -50,6 +58,21 @@
   }
 }
 
+/* Accesibilidad WCAG 2.2 AA: respetar preferencia de movimiento reducido */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
 /* Custom Scrollbar for better aesthetics */
 ::-webkit-scrollbar {
   width: 8px;
@@ -85,4 +108,3 @@
 .scrollbar-dark::-webkit-scrollbar-thumb:hover {
   background: rgba(255, 255, 255, 0.4);
 }
-
