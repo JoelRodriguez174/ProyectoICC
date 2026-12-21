@@ -4,19 +4,19 @@ import { getActiveAnnouncement } from '../../src/utils/headerHelpers'
 import { formatTimeDisplay, normalizeEventTimes, toLocalDateStr } from '../../src/utils/dateAndTime'
 
 describe('spontaneousEventHelpers & headerHelpers', () => {
-  it('encuentra eventos dentro de la ventana local de 30 días (y excluye los de >30 días)', () => {
-    // 23:30 hora local para probar que no hay bug de desfasaje UTC
+  it('encuentra eventos destacados dentro de la ventana local y respeta is_featured=false', () => {
     const lateNight = new Date(2026, 11, 17, 23, 30, 0)
     const events = [
-      { id: 'far', title: 'Muy lejano', start_date: '2027-02-15', category: 'campaña' },
-      { id: 'near', title: 'Campaña Fin de Año', start_date: '2026-12-29', category: 'campaña' },
+      { id: 'hidden', title: 'No destacado', start_date: '2026-12-19', category: 'especial', is_featured: false },
+      { id: 'far', title: 'Muy lejano', start_date: '2027-02-15', category: 'campaña', is_featured: true },
+      { id: 'near', title: 'Campaña Fin de Año', start_date: '2026-12-29', category: 'campaña', is_featured: true },
     ]
 
     const result = getSpontaneousEvent(events, 30, lateNight)
     expect(result).not.toBeNull()
     expect(result.id).toBe('near')
     expect(result.isToday).toBe(false)
-    expect(result.badgeText).toBe('¡CAMPAÑA PRÓXIMA!')
+    expect(result.badgeText).toBe('Próxima campaña')
   })
 
   it('marca isToday=true cuando un evento multi-día está activo hoy', () => {
@@ -34,11 +34,11 @@ describe('spontaneousEventHelpers & headerHelpers', () => {
 
     const spontaneous = getSpontaneousEvent(events, 30, refDate)
     expect(spontaneous.isToday).toBe(true)
-    expect(spontaneous.badgeText).toBe('¡HOY EN VIVO!')
+    expect(spontaneous.badgeText).toBe('Hoy en vivo')
 
-    const banner = getActiveAnnouncement(events, refDate)
+    const banner = getActiveAnnouncement(events, refDate, 30)
     expect(banner.type).toBe('today')
-    expect(banner.text).toContain('¡ACTIVO HOY! Conferencia Anual')
+    expect(banner.text).toContain('En curso hoy: Conferencia Anual')
     expect(banner.text).toContain('Jueves: 20:00 hs')
   })
 

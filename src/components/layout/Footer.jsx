@@ -1,70 +1,98 @@
 import { Link } from 'react-router-dom'
-import { Instagram, Youtube } from 'lucide-react'
+import { Instagram, Youtube, MapPin, Phone, Mail } from 'lucide-react'
 import { publicNavRoutes } from '../../routes'
+import Logo from '../atoms/Logo'
 
 const INSTAGRAM_URL = import.meta.env.VITE_INSTAGRAM_URL || 'https://www.instagram.com/'
 const YOUTUBE_URL = import.meta.env.VITE_YOUTUBE_URL || 'https://www.youtube.com/'
 
 const Footer = () => {
   return (
-    <footer className="bg-black text-white pb-20 px-6 relative z-10 border-t border-white/10">
-      <div className="max-w-7xl mx-auto flex flex-col items-center text-center gap-8 pt-12">
-        <Link
-          to="/"
-          className="flex items-center gap-4 group justify-center"
-          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-        >
-          <div className="flex flex-col leading-none text-center">
-            <span className="text-xl md:text-2xl font-black uppercase tracking-tighter text-white transition-colors duration-300 group-hover:text-gray-300">
-              Iglesia
-            </span>
-            <span className="text-[10px] md:text-[11px] font-bold uppercase tracking-[0.3em] text-gray-400 transition-colors duration-300 group-hover:text-gray-200">
-              Casa del Alfarero
-            </span>
-          </div>
-        </Link>
-
-        <nav aria-label="Navegación pie de página" className="flex flex-wrap justify-center gap-8 md:gap-12">
-          {publicNavRoutes
-            .filter((route) => route.path !== '/')
-            .map((route) => (
-              <Link
-                key={route.path}
-                to={route.path}
-                className="nav-link !text-[12px] md:!text-sm text-white/70 hover:text-white"
+    <footer className="bg-[#09090B] text-white relative z-10 border-t border-white/10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-12 pb-12 border-b border-white/10">
+          {/* Identidad */}
+          <div className="md:col-span-5 space-y-4">
+            <Link
+              to="/"
+              className="inline-flex items-center gap-3 group"
+              onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+            >
+              <Logo className="w-11 h-11" />
+              <div>
+                <span className="block font-display text-xl font-bold tracking-tight text-white">
+                  Iglesia Casa del Alfarero
+                </span>
+                <span className="block text-xs text-white/60">Villa Mercedes, San Luis</span>
+              </div>
+            </Link>
+            <p className="text-sm text-white/70 max-w-sm leading-relaxed">
+              Una comunidad cristiana comprometida con glorificar a Dios, acompañar a las familias y compartir el Evangelio.
+            </p>
+            <div className="flex items-center gap-3 pt-2">
+              <a
+                href={INSTAGRAM_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-10 h-10 rounded-full border border-white/20 flex items-center justify-center text-white/80 hover:text-white hover:bg-accent hover:border-accent transition-colors"
+                aria-label="Instagram"
               >
-                {route.label}
-              </Link>
-            ))}
-        </nav>
+                <Instagram size={18} strokeWidth={1.75} />
+              </a>
+              <a
+                href={YOUTUBE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-10 h-10 rounded-full border border-white/20 flex items-center justify-center text-white/80 hover:text-white hover:bg-accent hover:border-accent transition-colors"
+                aria-label="YouTube"
+              >
+                <Youtube size={18} strokeWidth={1.75} />
+              </a>
+            </div>
+          </div>
 
-        <div className="flex items-center gap-6 mt-2">
-          <a
-            href={INSTAGRAM_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="w-11 h-11 rounded-full border border-white/20 flex items-center justify-center text-white/70 hover:text-black hover:bg-white hover:border-white transition-all duration-300 group"
-            aria-label="Instagram"
-          >
-            <Instagram size={20} className="transition-transform duration-300 group-hover:scale-110" />
-          </a>
-          <a
-            href={YOUTUBE_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="w-11 h-11 rounded-full border border-white/20 flex items-center justify-center text-white/70 hover:text-black hover:bg-white hover:border-white transition-all duration-300 group"
-            aria-label="YouTube"
-          >
-            <Youtube size={20} className="transition-transform duration-300 group-hover:scale-110" />
-          </a>
+          {/* Navegación */}
+          <div className="md:col-span-3">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-white/50 mb-4">
+              Explorar
+            </h3>
+            <nav aria-label="Navegación pie de página" className="flex flex-col gap-2.5">
+              {publicNavRoutes.map((route) => (
+                <Link
+                  key={route.path}
+                  to={route.path}
+                  className="text-sm text-white/75 hover:text-white transition-colors w-fit"
+                >
+                  {route.label}
+                </Link>
+              ))}
+            </nav>
+          </div>
+
+          {/* Contacto */}
+          <div className="md:col-span-4 space-y-3">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-white/50 mb-4">
+              Visitanos
+            </h3>
+            <p className="flex items-start gap-2.5 text-sm text-white/80">
+              <MapPin size={16} strokeWidth={1.75} className="text-accent mt-0.5 flex-shrink-0" />
+              <span>3 de Febrero 660, Villa Mercedes, San Luis, Argentina</span>
+            </p>
+            <p className="flex items-center gap-2.5 text-sm text-white/80">
+              <Phone size={16} strokeWidth={1.75} className="text-accent flex-shrink-0" />
+              <span>(2657) 51-2384</span>
+            </p>
+            <p className="flex items-center gap-2.5 text-sm text-white/80">
+              <Mail size={16} strokeWidth={1.75} className="text-accent flex-shrink-0" />
+              <span>iglesia660@gmail.com</span>
+            </p>
+          </div>
         </div>
 
-        <p className="text-white/60 text-xs font-bold uppercase tracking-[0.3em] mt-4">
-          3 de febrero 660, Villa Mercedes, San Luis, Argentina
-        </p>
-        <p className="text-white/60 text-xs font-bold uppercase tracking-[0.3em]">
-          (2657) 51-2384 • iglesia660@gmail.com
-        </p>
+        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-white/50">
+          <p>© {new Date().getFullYear()} Iglesia Casa del Alfarero. Todos los derechos reservados.</p>
+          <p>Villa Mercedes, San Luis</p>
+        </div>
       </div>
     </footer>
   )

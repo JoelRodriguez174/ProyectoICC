@@ -1,21 +1,40 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { X, Calendar, Clock, MapPin, DollarSign, CalendarDays } from 'lucide-react'
+import {
+  X,
+  Calendar,
+  Clock,
+  MapPin,
+  Ticket,
+  CalendarDays,
+  CalendarPlus,
+  Download,
+  Share2,
+  Check,
+  Copy,
+} from 'lucide-react'
 import { normalizeEventTimes } from '../../utils/dateAndTime'
 import { sanitizeImageUrl } from '../../utils/urlSanitizer'
+import {
+  buildGoogleCalendarUrl,
+  downloadEventIcs,
+  buildWhatsAppShareUrl,
+} from '../../utils/calendarExport'
 
 const DEFAULT_EVENT_COVER =
   'https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&fm=webp&q=80&w=1200'
 
 /**
- * Modal interactivo de detalles de eventos especiales/espontáneos y campañas (estilo Door Church).
- * Accesible (role="dialog", Escape, retorno de foco).
+ * Modal accesible de detalles de eventos y reuniones con acciones rápidas:
+ * Google Calendar, descarga .ics, compartir por WhatsApp y copiar enlace.
  */
 const EventDetailModal = ({ event, isOpen, onClose }) => {
   const closeButtonRef = useRef(null)
+  const [copied, setCopied] = useState(false)
 
   useEffect(() => {
     if (!isOpen) return undefined
+    setCopied(false)
     const previousActive = document.activeElement
     closeButtonRef.current?.focus()
 
@@ -54,7 +73,7 @@ const EventDetailModal = ({ event, isOpen, onClose }) => {
   const safeCover = sanitizeImageUrl(image, DEFAULT_EVENT_COVER)
 
   const formatDates = () => {
-    if (!start_date) return 'Servicio Semanal'
+    if (!start_date) return 'Reunión semanal'
     const [y, m, d] = start_date.split('-')
     if (end_date && end_date !== start_date) {
       const [yEnd, mEnd, dEnd] = end_date.split('-')
@@ -69,8 +88,26 @@ const EventDetailModal = ({ event, isOpen, onClose }) => {
     timeList.length === 1
       ? timeList[0].time
       : timeList.length > 1
-        ? `${timeList[0].day}: ${timeList[0].time} (Ver más horarios abajo)`
+        ? `${timeList[0].day}: ${timeList[0].time} (+${timeList.length - 1} más)`
         : null
+
+  const shareUrl =
+    typeof window !== 'undefined' ? `${window.location.origin}/calendario` : ''
+  const googleCalUrl = buildGoogleCalendarUrl(event)
+  const whatsappUrl = buildWhatsAppShareUrl(event, shareUrl)
+
+  const handleCopyShare = async () => {
+    const text = `${title} (${formatDates()}${timeSummary ? `, ${timeSummary}` : ''}) en ${
+      location || '3 de Febrero 660, Villa Mercedes'
+    }. ${shareUrl}`
+    try {
+      await navigator.clipboard.writeText(text)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2500)
+    } catch {
+      setCopied(false)
+    }
+  }
 
   return (
     <div
@@ -82,40 +119,38 @@ const EventDetailModal = ({ event, isOpen, onClose }) => {
       {/* Backdrop */}
       <div
         data-testid="event-modal-backdrop"
-        className="fixed inset-0 bg-black/80 backdrop-blur-md transition-opacity duration-300"
+        className="fixed inset-0 bg-black/75 backdrop-blur-sm transition-opacity duration-200"
         onClick={onClose}
       />
 
-      {/* Modal Card Container */}
-      <div className="relative w-full max-w-3xl bg-neutral-900 border border-white/20 shadow-2xl overflow-hidden my-auto z-10 transition-all duration-300 text-white">
-        {/* Header Cover Banner */}
-        <div className="relative h-64 sm:h-80 w-full overflow-hidden">
+      {/* Modal Card */}
+      <div className="relative w-full max-w-2xl bg-surface text-ink rounded-2xl border border-ink/10 shadow-2xl overflow-hidden my-auto z-10">
+        {/* Header Cover Photo (color vivo) */}
+        <div className="relative h-56 sm:h-64 w-full overflow-hidden bg-[#09090B]">
           <img
             src={safeCover}
             alt={title}
-            className="w-full h-full object-cover grayscale opacity-60 hover:grayscale-0 transition-all duration-700"
+            className="w-full h-full object-cover"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-neutral-900 via-neutral-900/60 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/35 to-black/15" />
 
-          {/* Close Button */}
           <button
             ref={closeButtonRef}
             type="button"
             onClick={onClose}
-            className="absolute top-4 right-4 z-20 p-2.5 min-h-11 min-w-11 flex items-center justify-center bg-black/60 hover:bg-white hover:text-black text-white transition-all duration-300 border border-white/20 rounded-full"
+            className="absolute top-4 right-4 z-20 p-2.5 min-h-11 min-w-11 flex items-center justify-center bg-surface/90 hover:bg-surface text-ink transition-colors rounded-full shadow-md"
             aria-label="Cerrar modal"
           >
-            <X size={20} />
+            <X size={18} strokeWidth={2} />
           </button>
 
-          {/* Badge & Title in Cover */}
-          <div className="absolute bottom-6 left-6 right-6 z-10">
-            <div className="flex flex-wrap items-center gap-3 mb-3">
-              <span className="text-[10px] font-black uppercase tracking-[0.3em] bg-red-600 text-white px-3 py-1">
-                {category || 'EVENTO ESPECIAL'}
+          <div className="absolute bottom-5 left-6 right-6 z-10">
+            <div className="flex flex-wrap items-center gap-2 mb-2.5">
+              <span className="text-[11px] font-semibold capitalize bg-accent text-white px-3 py-1 rounded-full">
+                {category || 'Evento especial'}
               </span>
               {badgeText && (
-                <span className="text-[10px] font-black uppercase tracking-[0.2em] bg-white/10 text-white/90 px-3 py-1 border border-white/20 backdrop-blur-sm">
+                <span className="text-[11px] font-semibold bg-white/90 text-ink px-3 py-1 rounded-full">
                   {badgeText}
                 </span>
               )}
@@ -123,149 +158,195 @@ const EventDetailModal = ({ event, isOpen, onClose }) => {
 
             <h2
               id="event-modal-title"
-              className="text-2xl sm:text-4xl font-black uppercase tracking-tighter text-white leading-none"
+              className="text-2xl sm:text-3xl font-bold tracking-tight text-white leading-tight"
             >
               {title}
             </h2>
           </div>
         </div>
 
-        {/* Content Body */}
-        <div className="p-6 sm:p-8 max-h-[60vh] overflow-y-auto scrollbar-dark space-y-6">
-          {/* Event Metadata */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 bg-white/5 border border-white/10">
-            <div className="flex items-center gap-3">
-              <Calendar size={20} className="text-red-500 flex-shrink-0" />
+        {/* Body */}
+        <div className="p-6 sm:p-7 max-h-[62vh] overflow-y-auto space-y-6">
+          {/* Metadatos */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 p-4 rounded-xl bg-canvas border border-ink/10">
+            <div className="flex items-start gap-3">
+              <Calendar size={18} strokeWidth={1.75} className="text-accent mt-0.5 flex-shrink-0" />
               <div>
-                <span className="block text-[9px] font-black uppercase tracking-widest text-white/50">Fechas</span>
-                <span className="text-sm font-bold uppercase tracking-wider">{formatDates()}</span>
+                <span className="block text-xs font-medium text-ink-muted">Fecha</span>
+                <span className="text-sm font-semibold text-ink">{formatDates()}</span>
               </div>
             </div>
 
             {timeSummary && (
-              <div className="flex items-center gap-3">
-                <Clock size={20} className="text-red-500 flex-shrink-0" />
+              <div className="flex items-start gap-3">
+                <Clock size={18} strokeWidth={1.75} className="text-accent mt-0.5 flex-shrink-0" />
                 <div>
-                  <span className="block text-[9px] font-black uppercase tracking-widest text-white/50">
-                    Horarios (24 hs)
-                  </span>
-                  <span className="text-sm font-bold tracking-wider">{timeSummary}</span>
+                  <span className="block text-xs font-medium text-ink-muted">Horario</span>
+                  <span className="text-sm font-semibold text-ink">{timeSummary}</span>
                 </div>
               </div>
             )}
 
             {location && (
-              <div className="flex items-center gap-3">
-                <MapPin size={20} className="text-red-500 flex-shrink-0" />
+              <div className="flex items-start gap-3">
+                <MapPin size={18} strokeWidth={1.75} className="text-accent mt-0.5 flex-shrink-0" />
                 <div>
-                  <span className="block text-[9px] font-black uppercase tracking-widest text-white/50">Lugar</span>
-                  <span className="text-sm font-bold uppercase tracking-wider">{location}</span>
+                  <span className="block text-xs font-medium text-ink-muted">Lugar</span>
+                  <span className="text-sm font-semibold text-ink">{location}</span>
                 </div>
               </div>
             )}
 
             {price && (
-              <div className="flex items-center gap-3">
-                <DollarSign size={20} className="text-red-500 flex-shrink-0" />
+              <div className="flex items-start gap-3">
+                <Ticket size={18} strokeWidth={1.75} className="text-accent mt-0.5 flex-shrink-0" />
                 <div>
-                  <span className="block text-[9px] font-black uppercase tracking-widest text-white/50">
-                    Entrada / Información
-                  </span>
-                  <span className="text-sm font-bold uppercase tracking-wider">{price}</span>
+                  <span className="block text-xs font-medium text-ink-muted">Entrada</span>
+                  <span className="text-sm font-semibold text-ink">{price}</span>
                 </div>
               </div>
             )}
           </div>
 
-          {/* Speaker */}
+          {/* Invitados */}
           {speaker && (
-            <div className="border-l-2 border-red-600 pl-4 py-1">
-              <span className="block text-[10px] font-black uppercase tracking-widest text-red-500 mb-1">
-                Invitados Especiales / Orador
+            <div className="border-l-4 border-accent pl-4 py-1">
+              <span className="block text-xs font-semibold text-accent mb-0.5">
+                Invitados especiales
               </span>
-              <p className="text-base font-bold uppercase tracking-wide text-white">{speaker}</p>
+              <p className="text-base font-bold text-ink">{speaker}</p>
             </div>
           )}
 
-          {/* Description */}
+          {/* Descripción */}
           {description && (
             <div>
-              <h3 className="text-xs font-black uppercase tracking-widest text-white/60 mb-2">
-                Detalles del Evento
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-ink-muted mb-2">
+                Sobre este encuentro
               </h3>
-              <p className="text-sm sm:text-base text-gray-300 leading-relaxed font-normal">{description}</p>
+              <p className="text-sm sm:text-base text-ink/85 leading-relaxed">{description}</p>
             </div>
           )}
 
-          {/* Horarios por Día */}
+          {/* Horarios por día */}
           {timeList.length > 0 && (
             <div>
-              <h3 className="text-xs font-black uppercase tracking-widest text-white/60 mb-3">
-                Horarios por Día (00:00 - 23:59 hs)
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-ink-muted mb-2.5">
+                Horarios por día
               </h3>
               <div className="space-y-2">
                 {timeList.map((item, index) => (
                   <div
                     key={`${item.day}-${index}`}
-                    className="p-3 bg-white/5 border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+                    className="px-4 py-2.5 rounded-xl bg-canvas border border-ink/10 flex flex-col sm:flex-row sm:items-center justify-between gap-1"
                   >
-                    <span className="text-xs font-black uppercase text-red-500 tracking-wider sm:w-40">
+                    <span className="text-xs font-semibold text-accent">
                       {item.day || `Día ${index + 1}`}
                     </span>
-                    <span className="text-xs font-bold text-white flex-1">{item.time}</span>
+                    <span className="text-sm font-semibold text-ink">{item.time}</span>
                   </div>
                 ))}
               </div>
             </div>
           )}
 
-          {/* Cronograma Adicional */}
+          {/* Cronograma adicional */}
           {Array.isArray(schedule) && schedule.length > 0 && (
             <div>
-              <h3 className="text-xs font-black uppercase tracking-widest text-white/60 mb-3">
-                Cronograma Adicional de Actividades
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-ink-muted mb-2.5">
+                Cronograma de actividades
               </h3>
               <div className="space-y-2">
-                {schedule.map((item, index) => {
-                  if (typeof item === 'string') {
-                    return (
-                      <div key={index} className="p-3 bg-white/5 border border-white/5 text-xs font-bold text-gray-200">
-                        {item}
-                      </div>
-                    )
-                  }
-                  return (
+                {schedule.map((item, index) =>
+                  typeof item === 'string' ? (
                     <div
                       key={index}
-                      className="p-3 bg-white/5 border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+                      className="px-4 py-2.5 rounded-xl bg-canvas border border-ink/10 text-sm text-ink"
                     >
-                      <span className="text-xs font-black uppercase text-red-500 tracking-wider sm:w-36">
-                        {item.day || item.date}
-                      </span>
-                      {item.time && <span className="text-xs font-bold text-white sm:w-36">{item.time}</span>}
-                      <span className="text-xs font-medium text-gray-300 flex-1">
-                        {item.activity || item.title || ''}
-                      </span>
+                      {item}
+                    </div>
+                  ) : (
+                    <div
+                      key={index}
+                      className="px-4 py-2.5 rounded-xl bg-canvas border border-ink/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+                    >
+                      <span className="text-xs font-semibold text-accent">{item.day || item.date}</span>
+                      {item.time && <span className="text-xs font-semibold text-ink">{item.time}</span>}
+                      <span className="text-sm text-ink-muted flex-1">{item.activity || item.title || ''}</span>
                     </div>
                   )
-                })}
+                )}
               </div>
             </div>
           )}
 
-          {/* Action Footer */}
-          <div className="pt-4 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4">
+          {/* Acciones rápidas para la congregación */}
+          <div className="pt-4 border-t border-ink/10 space-y-3">
+            <span className="block text-xs font-semibold uppercase tracking-wider text-ink-muted">
+              Agendar o compartir
+            </span>
+            <div className="flex flex-wrap gap-2">
+              <a
+                href={googleCalUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-full bg-surface-muted hover:bg-ink hover:text-surface text-ink px-4 py-2 text-xs font-semibold transition-colors"
+              >
+                <CalendarPlus size={14} strokeWidth={1.75} /> Google Calendar
+              </a>
+
+              <button
+                type="button"
+                onClick={() => downloadEventIcs(event)}
+                className="inline-flex items-center gap-2 rounded-full bg-surface-muted hover:bg-ink hover:text-surface text-ink px-4 py-2 text-xs font-semibold transition-colors"
+              >
+                <Download size={14} strokeWidth={1.75} /> Descargar .ics
+              </button>
+
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-full bg-accent-soft text-accent hover:bg-accent hover:text-white px-4 py-2 text-xs font-semibold transition-colors"
+              >
+                <Share2 size={14} strokeWidth={1.75} /> Compartir por WhatsApp
+              </a>
+
+              <button
+                type="button"
+                onClick={handleCopyShare}
+                className="inline-flex items-center gap-2 rounded-full border border-ink/15 hover:border-ink text-ink px-4 py-2 text-xs font-semibold transition-colors"
+              >
+                {copied ? (
+                  <>
+                    <Check size={14} strokeWidth={2} className="text-green-600" /> Copiado
+                  </>
+                ) : (
+                  <>
+                    <Copy size={14} strokeWidth={1.75} /> Copiar datos
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+
+          {/* Footer */}
+          <div className="pt-4 border-t border-ink/10 flex flex-col sm:flex-row items-center justify-between gap-3">
             <Link
               to="/calendario"
               onClick={onClose}
-              className="text-xs font-black uppercase tracking-widest text-white/70 hover:text-white flex items-center gap-2"
+              className="text-xs font-semibold text-ink-muted hover:text-accent inline-flex items-center gap-1.5 transition-colors"
             >
-              <CalendarDays size={16} />
-              <span>Ver en el Calendario</span>
+              <CalendarDays size={15} strokeWidth={1.75} />
+              Ver calendario completo
             </Link>
 
-            <button type="button" onClick={onClose} className="btn-primary-door w-full sm:w-auto justify-center">
-              ENTENDIDO
+            <button
+              type="button"
+              onClick={onClose}
+              className="btn-dark w-full sm:w-auto py-2.5 px-6 text-xs"
+            >
+              Entendido
             </button>
           </div>
         </div>

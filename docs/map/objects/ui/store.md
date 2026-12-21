@@ -17,8 +17,8 @@ Evita prop drilling entre `Header`, páginas y secciones de `Home` y permite ded
 
 ## Shape
 
-- UI: `isMenuOpen`, `toggleMenu`, `closeMenu`, `isScrolled`, `setIsScrolled`
-- Datos: `ministries`, `events`, `churches`, `regularServices` con flags `isLoading*`, `*Error` y acciones `fetch*`
+- UI: `isMenuOpen`, `toggleMenu`, `closeMenu`, `isScrolled`, `setIsScrolled`, `theme`, `setTheme`, `toggleTheme`
+- Datos con caché `stale-while-revalidate` en `src/utils/clientCache.js` (`events` 15m, `regularServices`/`calendarSettings` 1h, `ministries`/`churches` 2h) e invalidación inmediata en `/admin` (`force: true`)
 
 Citations: `src/store/useStore.js:4-138`
 

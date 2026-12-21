@@ -1,13 +1,13 @@
 import { useState, useRef } from 'react'
-import { Upload, Loader2, CheckCircle2, AlertCircle, X } from 'lucide-react'
+import { Upload, Loader2, CheckCircle2, AlertCircle, X, Image as ImageIcon } from 'lucide-react'
 import { uploadWebpImage } from '../../utils/storageUpload'
 import { formatBytes } from '../../utils/imageToWebp'
 import { sanitizeImageUrl } from '../../utils/urlSanitizer'
 
 /**
  * Campo reutilizable para imágenes en el panel Admin.
- * Permite subir cualquier imagen convirtiéndola automáticamente a WebP en cliente
- * antes de subirla a Supabase Storage (`media/<folder>`), o ingresar una URL validada.
+ * Acepta cualquier imagen (JPG, PNG, WebP, etc.) y la convierte automáticamente a WebP
+ * en el navegador antes de subirla a Supabase Storage (`media/<folder>`).
  */
 const WebpImageField = ({
   id,
@@ -16,7 +16,8 @@ const WebpImageField = ({
   onChange,
   folder = 'general',
   maxWidth = 1600,
-  placeholder = 'https://... o subí una imagen (se convertirá a WebP)',
+  recommendedSize = 'Recomendado: 1200 × 800 px',
+  placeholder = 'https://... o subí cualquier foto (JPG, PNG, WebP)',
 }) => {
   const [isUploading, setIsUploading] = useState(false)
   const [uploadInfo, setUploadInfo] = useState(null)
@@ -39,7 +40,7 @@ const WebpImageField = ({
           ? Math.max(0, Math.round((1 - result.webpSize / result.originalSize) * 100))
           : 0
       setUploadInfo(
-        `WebP optimizado: ${formatBytes(result.originalSize)} → ${formatBytes(result.webpSize)} (-${savedPct}%)`
+        `Optimizada automáticamente a WebP: ${formatBytes(result.originalSize)} → ${formatBytes(result.webpSize)} (-${savedPct}%)`
       )
     } catch (err) {
       setUploadError(err.message || 'No se pudo procesar o subir la imagen.')
@@ -55,7 +56,7 @@ const WebpImageField = ({
 
   return (
     <div className="space-y-2">
-      <label htmlFor={id} className="block text-[11px] font-black uppercase tracking-widest text-white/80">
+      <label htmlFor={id} className="block text-sm font-semibold text-ink">
         {label}
       </label>
 
@@ -70,7 +71,7 @@ const WebpImageField = ({
             onChange(e.target.value)
           }}
           placeholder={placeholder}
-          className="flex-1 bg-zinc-900 border border-white/20 px-3 py-2.5 text-sm text-white placeholder:text-white/30 focus:border-white"
+          className="flex-1 rounded-xl bg-canvas border border-ink/15 px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-muted/60 focus:border-ink"
         />
 
         <input
@@ -79,22 +80,22 @@ const WebpImageField = ({
           accept="image/*"
           onChange={handleFileChange}
           className="hidden"
-          aria-label={`Subir ${label} en WebP`}
+          aria-label={`Subir ${label}`}
         />
 
         <button
           type="button"
           disabled={isUploading}
           onClick={() => fileInputRef.current?.click()}
-          className="px-4 py-2.5 bg-white text-black text-xs font-black uppercase tracking-widest hover:bg-neutral-200 transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
+          className="btn-dark py-2.5 px-4 text-xs disabled:opacity-50"
         >
           {isUploading ? (
             <>
-              <Loader2 size={14} className="animate-spin" /> Convirtiendo...
+              <Loader2 size={14} className="animate-spin" /> Optimizando...
             </>
           ) : (
             <>
-              <Upload size={14} /> Subir WebP
+              <Upload size={14} strokeWidth={1.75} /> Subir imagen
             </>
           )}
         </button>
@@ -107,7 +108,7 @@ const WebpImageField = ({
               setUploadInfo(null)
               setUploadError(null)
             }}
-            className="px-3 py-2.5 border border-white/20 text-white/70 hover:text-white hover:border-white transition-colors flex items-center justify-center"
+            className="px-3 py-2.5 rounded-full border border-ink/15 text-ink-muted hover:text-ink hover:border-ink transition-colors flex items-center justify-center"
             aria-label="Quitar imagen"
           >
             <X size={16} />
@@ -115,20 +116,28 @@ const WebpImageField = ({
         )}
       </div>
 
+      <p className="text-xs text-ink-muted flex flex-wrap items-center gap-x-2 gap-y-0.5 leading-relaxed">
+        <span className="inline-flex items-center gap-1 font-medium text-ink/80">
+          <ImageIcon size={12} strokeWidth={1.75} className="text-accent" />
+          {recommendedSize}
+        </span>
+        <span>· Acepta JPG, PNG o WebP (se convierte y comprime automáticamente al subirla).</span>
+      </p>
+
       {uploadInfo && (
-        <p className="text-xs text-green-400 flex items-center gap-1.5 font-medium">
+        <p className="text-xs text-emerald-700 dark:text-emerald-300 flex items-center gap-1.5 font-medium">
           <CheckCircle2 size={14} /> {uploadInfo}
         </p>
       )}
 
       {uploadError && (
-        <p role="alert" className="text-xs text-red-400 flex items-center gap-1.5 font-medium">
+        <p role="alert" className="text-xs text-accent flex items-center gap-1.5 font-medium">
           <AlertCircle size={14} /> {uploadError}
         </p>
       )}
 
       {safePreview && (
-        <div className="relative w-32 h-20 border border-white/20 overflow-hidden bg-black">
+        <div className="relative w-36 h-22 rounded-xl border border-ink/15 overflow-hidden bg-surface-muted">
           <img src={safePreview} alt="Vista previa" className="w-full h-full object-cover" />
         </div>
       )}

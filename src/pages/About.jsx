@@ -11,7 +11,7 @@ const DEFAULT_CHURCH_IMAGE =
 const About = () => {
   usePageMeta(
     'Sobre Nosotros',
-    'Conoce la historia, misión, valores y las iglesias que forman parte de la familia Casa del Alfarero.'
+    'Conocé la historia, misión, valores y las iglesias que forman parte de la familia Casa del Alfarero.'
   )
   useScrollReveal()
 
@@ -29,76 +29,95 @@ const About = () => {
   }, [churches, selectedChurch])
 
   return (
-    <div className="relative min-h-screen w-full flex flex-col">
-      {/* Fixed Background Image */}
-      <div className="fixed inset-0 z-0">
-        <img
-          src="https://images.unsplash.com/photo-1544427920-c49ccfb85579?auto=format&fit=crop&fm=webp&q=80&w=2000"
-          alt="Sobre Nosotros"
-          className="w-full h-full object-cover grayscale brightness-50"
-        />
-        <div className="absolute inset-0 bg-black/60" />
-      </div>
-
-      {/* Main Content */}
-      <div className="relative z-10 flex-1 pt-32 pb-24 px-4 md:px-12 max-w-7xl mx-auto w-full">
-        {/* Title Section */}
-        <div className="text-center mb-16">
-          <h1 className="text-5xl md:text-8xl font-black text-white uppercase tracking-tighter mb-4">
-            Sobre Nosotros
-          </h1>
-          <p className="text-white/60 text-lg md:text-xl font-medium max-w-2xl mx-auto uppercase tracking-widest">
-            Nuestra historia, nuestra misión y nuestra familia.
-          </p>
-        </div>
-
-        {/* Content Sections */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-12 mb-24 reveal">
-          <div className="bg-white border-2 border-black p-8 shadow-[12px_12px_0px_0px_rgba(0,0,0,1)]">
-            <h2 className="text-3xl font-black uppercase tracking-tighter mb-6 flex items-center gap-3 text-black">
-              Nuestra Misión
-            </h2>
-            <p className="font-bold text-lg leading-relaxed mb-4 text-black">
-              Existimos para glorificar a Dios haciendo discípulos de Jesucristo que vivan y compartan el Evangelio.
+    <div className="min-h-screen bg-canvas text-ink pt-28 md:pt-32 pb-20">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-20">
+        {/* Intro editorial con fotografía a color */}
+        <section className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+          <div className="lg:col-span-6 space-y-5">
+            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-ink leading-[1.06]">
+              Sobre Nosotros
+            </h1>
+            <p className="text-lg text-ink-muted leading-relaxed">
+              Existimos para glorificar a Dios haciendo discípulos de Jesucristo que vivan y compartan el Evangelio en cada rincón de nuestra ciudad.
             </p>
-            <p className="text-black/70 font-medium">
-              Creemos en una iglesia vibrante, bíblica y comprometida con la transformación de vidas a través del amor de Dios.
+            <p className="text-base text-ink-muted leading-relaxed">
+              Iglesia Casa del Alfarero es una familia de creyentes que se acompañan mutuamente. Creemos en una fe bíblica, cercana y comprometida con la transformación real de las vidas.
             </p>
           </div>
-
-          <div className="bg-white border-2 border-black p-8 shadow-[12px_12px_0px_0px_rgba(0,0,0,1)]">
-            <h2 className="text-3xl font-black uppercase tracking-tighter mb-6 flex items-center gap-3 text-black">
-              Nuestra Familia
-            </h2>
-            <p className="font-bold text-lg leading-relaxed mb-4 text-black">
-              Iglesia Casa del Alfarero es más que una organización; es una comunidad de creyentes que se apoyan mutuamente.
-            </p>
-            <p className="text-black/70 font-medium">
-              Aquí encontrarás un lugar para pertenecer, crecer espiritualmente y servir a los demás con tus talentos.
-            </p>
+          <div className="lg:col-span-6">
+            <div className="aspect-[16/10] rounded-2xl overflow-hidden bg-surface-muted shadow-md">
+              <img
+                src="https://images.unsplash.com/photo-1544427920-c49ccfb85579?auto=format&fit=crop&fm=webp&q=85&w=1400"
+                alt="Comunidad de Iglesia Casa del Alfarero"
+                className="w-full h-full object-cover"
+              />
+            </div>
           </div>
-        </div>
+        </section>
 
-        {/* Secciones de Iglesias / Sedes */}
-        <div className="bg-black/60 border-2 border-white/10 p-6 md:p-12 backdrop-blur-md text-white mb-24 reveal">
-          <div className="mb-10">
-            <span className="text-[10px] font-black uppercase tracking-[0.4em] text-gray-400">Nuestra Presencia</span>
-            <h2 className="text-3xl md:text-5xl font-black uppercase tracking-tighter mt-2 leading-none">
+        {/* Valores (agrupados limpios sin cajas pesadas) */}
+        <section className="bg-surface rounded-2xl border border-ink/10 p-8 sm:p-12 shadow-sm reveal">
+          <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-ink mb-10">
+            Nuestros valores
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
+            <div className="space-y-3">
+              <div className="w-11 h-11 rounded-xl bg-accent-soft text-accent flex items-center justify-center">
+                <Heart size={22} strokeWidth={1.75} aria-hidden="true" />
+              </div>
+              <h3 className="text-xl font-bold text-ink">Amor genuino</h3>
+              <p className="text-sm sm:text-base text-ink-muted leading-relaxed">
+                Reflejamos el amor de Cristo con cercanía, hospitalidad y cuidado en cada relación.
+              </p>
+            </div>
+            <div className="space-y-3">
+              <div className="w-11 h-11 rounded-xl bg-accent-soft text-accent flex items-center justify-center">
+                <Shield size={22} strokeWidth={1.75} aria-hidden="true" />
+              </div>
+              <h3 className="text-xl font-bold text-ink">Integridad bíblica</h3>
+              <p className="text-sm sm:text-base text-ink-muted leading-relaxed">
+                La Palabra de Dios es nuestra guía diaria y el fundamento sólido sobre el que edificamos.
+              </p>
+            </div>
+            <div className="space-y-3">
+              <div className="w-11 h-11 rounded-xl bg-accent-soft text-accent flex items-center justify-center">
+                <Users size={22} strokeWidth={1.75} aria-hidden="true" />
+              </div>
+              <h3 className="text-xl font-bold text-ink">Comunidad real</h3>
+              <p className="text-sm sm:text-base text-ink-muted leading-relaxed">
+                Crecemos mejor cuando caminamos unidos, sirviendo a los demás con los dones que Dios nos dio.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* Nuestras Iglesias / Sedes desde Supabase */}
+        <section className="bg-surface rounded-2xl border border-ink/10 p-6 sm:p-10 lg:p-12 shadow-sm reveal">
+          <div className="mb-8">
+            <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-ink">
               Nuestras Iglesias
             </h2>
+            <p className="text-base text-ink-muted mt-2">
+              Seleccioná una ciudad para conocer cada congregación de nuestra familia.
+            </p>
           </div>
 
           {isLoadingChurches ? (
-            <div className="py-16 text-center text-white/50 font-bold uppercase tracking-widest animate-pulse">
-              Cargando iglesias...
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+              <div className="space-y-3">
+                {[0, 1].map((i) => (
+                  <div key={i} className="h-14 rounded-xl bg-surface-muted animate-pulse" />
+                ))}
+              </div>
+              <div className="lg:col-span-2 h-72 rounded-2xl bg-surface-muted animate-pulse" />
             </div>
           ) : churches.length === 0 ? (
-            <div className="py-16 text-center text-white/50 font-bold uppercase tracking-widest border border-white/10 p-8">
+            <div className="py-12 text-center text-ink-muted text-sm rounded-xl bg-canvas border border-ink/10 p-8">
               Próximamente publicaremos nuestras sedes e iglesias hermanas.
             </div>
           ) : (
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-12 items-start">
-              <div className="flex flex-col gap-3 max-h-[300px] lg:max-h-[480px] overflow-y-auto scrollbar-dark pr-2">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+              <div className="lg:col-span-4 flex flex-col gap-2.5 max-h-[340px] lg:max-h-[460px] overflow-y-auto pr-1">
                 {churches.map((church) => {
                   const isSelected =
                     selectedChurch && (selectedChurch.id === church.id || selectedChurch.name === church.name)
@@ -108,10 +127,10 @@ const About = () => {
                       key={church.id || church.name}
                       onClick={() => setSelectedChurch(church)}
                       aria-pressed={Boolean(isSelected)}
-                      className={`text-left px-5 py-4 font-black uppercase tracking-widest text-[11px] border-2 transition-all duration-300 ${
+                      className={`text-left px-5 py-4 rounded-xl text-sm font-semibold border transition-all ${
                         isSelected
-                          ? 'bg-white text-black border-white shadow-[6px_6px_0px_0px_rgba(255,255,255,0.2)]'
-                          : 'bg-transparent text-white border-white/20 hover:border-white/60'
+                          ? 'bg-ink text-surface border-ink shadow-sm'
+                          : 'bg-canvas text-ink border-ink/10 hover:border-ink/35'
                       }`}
                     >
                       {church.city || church.name}
@@ -121,68 +140,37 @@ const About = () => {
               </div>
 
               {selectedChurch && (
-                <div className="lg:col-span-2 bg-zinc-950/40 border border-white/10 p-6 md:p-8 flex flex-col md:flex-row gap-8 shadow-2xl">
-                  <div className="w-full md:w-1/2 aspect-[4/3] md:aspect-[3/4] overflow-hidden border border-white/10 relative group bg-neutral-900">
+                <div className="lg:col-span-8 rounded-2xl bg-canvas border border-ink/10 p-6 sm:p-8 flex flex-col md:flex-row gap-6 sm:gap-8">
+                  <div className="w-full md:w-1/2 aspect-[4/3] rounded-xl overflow-hidden bg-surface-muted flex-shrink-0">
                     <img
                       src={sanitizeImageUrl(selectedChurch.image, DEFAULT_CHURCH_IMAGE)}
                       alt={selectedChurch.name}
                       loading="lazy"
-                      className="w-full h-full object-cover grayscale group-hover:grayscale-0 group-hover:scale-105 transition-all duration-700 ease-out"
+                      className="w-full h-full object-cover"
                     />
-                    <div className="absolute inset-0 bg-black/20 group-hover:bg-transparent transition-colors duration-500" />
                   </div>
 
-                  <div className="w-full md:w-1/2 flex flex-col justify-between">
-                    <div>
-                      <h3 className="text-2xl md:text-3xl font-black uppercase tracking-tighter leading-tight mb-2">
-                        {selectedChurch.name}
-                      </h3>
-                      {selectedChurch.address && (
-                        <div className="flex items-center gap-2 text-xs font-black uppercase tracking-widest text-gray-400 mb-6">
-                          <MapPin size={14} className="text-red-500 flex-shrink-0" />
-                          <span>{selectedChurch.address}</span>
-                        </div>
-                      )}
-                      {selectedChurch.details && (
-                        <p className="text-sm text-gray-300 leading-relaxed font-medium">
-                          {selectedChurch.details}
-                        </p>
-                      )}
-                    </div>
+                  <div className="w-full md:w-1/2 flex flex-col justify-center space-y-4">
+                    <h3 className="text-2xl font-bold tracking-tight text-ink leading-snug">
+                      {selectedChurch.name}
+                    </h3>
+                    {selectedChurch.address && (
+                      <div className="flex items-start gap-2 text-sm font-medium text-ink-muted">
+                        <MapPin size={16} strokeWidth={1.75} className="text-accent mt-0.5 flex-shrink-0" />
+                        <span>{selectedChurch.address}</span>
+                      </div>
+                    )}
+                    {selectedChurch.details && (
+                      <p className="text-sm sm:text-base text-ink/80 leading-relaxed">
+                        {selectedChurch.details}
+                      </p>
+                    )}
                   </div>
                 </div>
               )}
             </div>
           )}
-        </div>
-
-        {/* Valores Section */}
-        <div className="bg-black/50 backdrop-blur-md border-2 border-white/20 p-12 text-white reveal">
-          <h2 className="text-4xl font-black uppercase tracking-tighter mb-12 text-center">Nuestros Valores</h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-12 text-center">
-            <div>
-              <div className="flex justify-center mb-6 text-white">
-                <Heart size={48} aria-hidden="true" />
-              </div>
-              <h3 className="text-xl font-black uppercase mb-4">Amor Genuino</h3>
-              <p className="text-white/60 font-medium">Reflejamos el amor de Cristo en cada acción y relación.</p>
-            </div>
-            <div>
-              <div className="flex justify-center mb-6 text-white">
-                <Shield size={48} aria-hidden="true" />
-              </div>
-              <h3 className="text-xl font-black uppercase mb-4">Integridad Bíblica</h3>
-              <p className="text-white/60 font-medium">La Palabra de Dios es nuestra guía absoluta y fundamento.</p>
-            </div>
-            <div>
-              <div className="flex justify-center mb-6 text-white">
-                <Users size={48} aria-hidden="true" />
-              </div>
-              <h3 className="text-xl font-black uppercase mb-4">Comunidad</h3>
-              <p className="text-white/60 font-medium">Crecemos mejor cuando estamos conectados y unidos.</p>
-            </div>
-          </div>
-        </div>
+        </section>
       </div>
     </div>
   )

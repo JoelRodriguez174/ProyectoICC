@@ -1,13 +1,12 @@
 const Vision = () => {
   return (
-    <section className="py-32 px-6 bg-white">
-      <div className="max-w-5xl mx-auto text-center reveal">
-        <h4 className="text-[10px] font-black uppercase tracking-[0.5em] text-gray-400 mb-8">Nuestra Visión</h4>
-        <h2 className="text-4xl md:text-7xl font-black text-black leading-tight mb-12">
-          TRANSFORMANDO VIDAS <br />  CAMBIANDO DESTINOS
+    <section className="py-20 md:py-28 bg-canvas">
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center reveal">
+        <h2 className="text-3xl sm:text-5xl lg:text-6xl font-bold text-ink tracking-tight leading-[1.08] mb-6">
+          Transformando vidas, cambiando destinos
         </h2>
-        <p className="text-lg md:text-xl text-gray-500 font-medium max-w-2xl mx-auto leading-relaxed">
-          Creemos que cada persona tiene un propósito único. En Casa del Alfarero, nuestra visión es ayudarte a descubrirlo y poder caminar en él.
+        <p className="text-base sm:text-xl text-ink-muted leading-relaxed max-w-2xl mx-auto">
+          Creemos que cada persona tiene un propósito en Dios. En Casa del Alfarero caminamos juntos para descubrirlo, crecer en la fe y servir a nuestra ciudad.
         </p>
       </div>
     </section>

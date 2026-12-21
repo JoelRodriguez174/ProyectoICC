@@ -1,12 +1,10 @@
 const InfoCard = ({ title, icon: Icon, children }) => {
   return (
-    <div className="h-full border-2 border-black p-8 group shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] bg-white">
-      <h3 className="text-xs font-black uppercase tracking-[0.2em] text-primary mb-6 flex items-center gap-2">
-        {Icon && <Icon size={16} />} {title}
+    <div className="h-full rounded-2xl border border-ink/10 p-7 sm:p-8 bg-surface shadow-sm">
+      <h3 className="text-xs font-semibold uppercase tracking-wider text-accent mb-5 flex items-center gap-2">
+        {Icon && <Icon size={16} strokeWidth={1.75} />} {title}
       </h3>
-      <div className="text-secondary text-lg leading-relaxed font-medium">
-        {children}
-      </div>
+      <div className="text-ink text-base leading-relaxed">{children}</div>
     </div>
   )
 }

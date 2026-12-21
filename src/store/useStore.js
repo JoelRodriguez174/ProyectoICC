@@ -1,13 +1,24 @@
 import { create } from 'zustand'
 import { supabase, isSupabaseConfigured } from '../utils/supabase'
 import { DEFAULT_REGULAR_SERVICES } from '../utils/calendarEvents'
+import { getInitialTheme, applyThemeToDom } from '../utils/theme'
+import { CACHE_TTL, readCache, writeCache, clearCache } from '../utils/clientCache'
 
-// Promesas en vuelo para deduplicar fetches concurrentes (Header + Home + Calendar)
+export const DEFAULT_CALENDAR_SETTINGS = {
+  id: 1,
+  default_view: 'grid',
+  highlight_window_days: 30,
+  show_regular_services: true,
+  hero_title: 'Calendario',
+  hero_subtitle: 'Reuniones semanales, campañas y actividades especiales de nuestra comunidad.',
+}
+
 const inflight = {
   ministries: null,
   events: null,
   churches: null,
   regularServices: null,
+  calendarSettings: null,
 }
 
 const useStore = create((set, get) => ({
@@ -16,9 +27,22 @@ const useStore = create((set, get) => ({
   toggleMenu: () => set((state) => ({ isMenuOpen: !state.isMenuOpen })),
   closeMenu: () => set({ isMenuOpen: false }),
 
-  // Scroll State
+  // Scroll State (gestionado vía IntersectionObserver en Header)
   isScrolled: false,
   setIsScrolled: (val) => set({ isScrolled: val }),
+
+  // Tema visual (claro / oscuro con paleta original Door Church)
+  theme: getInitialTheme(),
+  setTheme: (nextTheme) => {
+    const valid = nextTheme === 'dark' ? 'dark' : 'light'
+    applyThemeToDom(valid, { animate: true })
+    set({ theme: valid })
+  },
+  toggleTheme: () => {
+    const next = get().theme === 'dark' ? 'light' : 'dark'
+    applyThemeToDom(next, { animate: true })
+    set({ theme: next })
+  },
 
   // Ministries State
   ministries: [],
@@ -38,13 +62,17 @@ const useStore = create((set, get) => ({
   isLoadingRegularServices: false,
   regularServicesError: null,
 
-  // Churches / Locations State (Página Sobre Nosotros)
+  // Calendar Settings State (configurable desde /admin)
+  calendarSettings: DEFAULT_CALENDAR_SETTINGS,
+  hasFetchedCalendarSettings: false,
+  isLoadingCalendarSettings: false,
+
+  // Churches / Locations State
   churches: [],
   hasFetchedChurches: false,
   isLoadingChurches: false,
   churchesError: null,
 
-  // Fetcheo de los ministerios desde Supabase (deduplicado)
   fetchMinistries: async ({ force = false } = {}) => {
     if (!isSupabaseConfigured) {
       set({ ministries: [], hasFetchedMinistries: true })
@@ -53,7 +81,18 @@ const useStore = create((set, get) => ({
     if (!force && get().hasFetchedMinistries) return
     if (inflight.ministries) return inflight.ministries
 
-    set({ isLoadingMinistries: true, ministriesError: null })
+    if (force) {
+      clearCache('ministries')
+    } else {
+      const cached = readCache('ministries', CACHE_TTL.ministries)
+      if (cached) {
+        set({ ministries: cached.data, hasFetchedMinistries: true })
+        if (cached.isFresh) return
+      }
+    }
+
+    const showLoading = force || !get().hasFetchedMinistries
+    set({ isLoadingMinistries: showLoading, ministriesError: null })
     inflight.ministries = (async () => {
       try {
         const { data, error } = await supabase
@@ -83,10 +122,11 @@ const useStore = create((set, get) => ({
           })),
         }))
 
+        writeCache('ministries', mappedMinistries)
         set({ ministries: mappedMinistries, hasFetchedMinistries: true })
       } catch (err) {
         console.error('Error fetching ministries from Supabase:', err)
-        set({ ministriesError: err.message, ministries: [], hasFetchedMinistries: true })
+        set({ ministriesError: err.message, hasFetchedMinistries: true })
       } finally {
         set({ isLoadingMinistries: false })
         inflight.ministries = null
@@ -96,7 +136,6 @@ const useStore = create((set, get) => ({
     return inflight.ministries
   },
 
-  // Fetcheo de los eventos del calendario desde Supabase (deduplicado)
   fetchEvents: async ({ force = false } = {}) => {
     if (!isSupabaseConfigured) {
       set({ events: [], hasFetchedEvents: true })
@@ -105,7 +144,18 @@ const useStore = create((set, get) => ({
     if (!force && get().hasFetchedEvents) return
     if (inflight.events) return inflight.events
 
-    set({ isLoadingEvents: true, eventsError: null })
+    if (force) {
+      clearCache('events')
+    } else {
+      const cached = readCache('events', CACHE_TTL.events)
+      if (cached) {
+        set({ events: cached.data, hasFetchedEvents: true })
+        if (cached.isFresh) return
+      }
+    }
+
+    const showLoading = force || !get().hasFetchedEvents
+    set({ isLoadingEvents: showLoading, eventsError: null })
     inflight.events = (async () => {
       try {
         const { data, error } = await supabase
@@ -115,10 +165,12 @@ const useStore = create((set, get) => ({
 
         if (error) throw error
 
-        set({ events: data || [], hasFetchedEvents: true })
+        const nextEvents = data || []
+        writeCache('events', nextEvents)
+        set({ events: nextEvents, hasFetchedEvents: true })
       } catch (err) {
         console.error('Error fetching calendar events from Supabase:', err)
-        set({ eventsError: err.message, events: [], hasFetchedEvents: true })
+        set({ eventsError: err.message, hasFetchedEvents: true })
       } finally {
         set({ isLoadingEvents: false })
         inflight.events = null
@@ -128,7 +180,6 @@ const useStore = create((set, get) => ({
     return inflight.events
   },
 
-  // Fetcheo de los horarios regulares desde Supabase (con fallback a DEFAULT_REGULAR_SERVICES)
   fetchRegularServices: async ({ force = false } = {}) => {
     if (!isSupabaseConfigured) {
       set({ regularServices: DEFAULT_REGULAR_SERVICES, hasFetchedRegularServices: true })
@@ -137,7 +188,18 @@ const useStore = create((set, get) => ({
     if (!force && get().hasFetchedRegularServices) return
     if (inflight.regularServices) return inflight.regularServices
 
-    set({ isLoadingRegularServices: true, regularServicesError: null })
+    if (force) {
+      clearCache('regularServices')
+    } else {
+      const cached = readCache('regularServices', CACHE_TTL.regularServices)
+      if (cached && Array.isArray(cached.data) && cached.data.length > 0) {
+        set({ regularServices: cached.data, hasFetchedRegularServices: true })
+        if (cached.isFresh) return
+      }
+    }
+
+    const showLoading = force || !get().hasFetchedRegularServices
+    set({ isLoadingRegularServices: showLoading, regularServicesError: null })
     inflight.regularServices = (async () => {
       try {
         const { data, error } = await supabase
@@ -147,15 +209,16 @@ const useStore = create((set, get) => ({
 
         if (error) throw error
 
+        const resolved = data && data.length > 0 ? data : DEFAULT_REGULAR_SERVICES
+        writeCache('regularServices', resolved)
         set({
-          regularServices: data && data.length > 0 ? data : DEFAULT_REGULAR_SERVICES,
+          regularServices: resolved,
           hasFetchedRegularServices: true,
         })
       } catch (err) {
         console.error('Error fetching regular services from Supabase:', err)
         set({
           regularServicesError: err.message,
-          regularServices: DEFAULT_REGULAR_SERVICES,
           hasFetchedRegularServices: true,
         })
       } finally {
@@ -167,7 +230,59 @@ const useStore = create((set, get) => ({
     return inflight.regularServices
   },
 
-  // Fetcheo de las iglesias / sedes desde Supabase
+  fetchCalendarSettings: async ({ force = false } = {}) => {
+    if (!isSupabaseConfigured) {
+      set({ calendarSettings: DEFAULT_CALENDAR_SETTINGS, hasFetchedCalendarSettings: true })
+      return
+    }
+    if (!force && get().hasFetchedCalendarSettings) return
+    if (inflight.calendarSettings) return inflight.calendarSettings
+
+    if (force) {
+      clearCache('calendarSettings')
+    } else {
+      const cached = readCache('calendarSettings', CACHE_TTL.calendarSettings)
+      if (cached && cached.data) {
+        set({
+          calendarSettings: { ...DEFAULT_CALENDAR_SETTINGS, ...cached.data },
+          hasFetchedCalendarSettings: true,
+        })
+        if (cached.isFresh) return
+      }
+    }
+
+    const showLoading = force || !get().hasFetchedCalendarSettings
+    set({ isLoadingCalendarSettings: showLoading })
+    inflight.calendarSettings = (async () => {
+      try {
+        const { data, error } = await supabase
+          .from('calendar_settings')
+          .select('*')
+          .eq('id', 1)
+          .maybeSingle()
+
+        if (error) throw error
+
+        const resolved = data ? { ...DEFAULT_CALENDAR_SETTINGS, ...data } : DEFAULT_CALENDAR_SETTINGS
+        writeCache('calendarSettings', resolved)
+        set({
+          calendarSettings: resolved,
+          hasFetchedCalendarSettings: true,
+        })
+      } catch (err) {
+        console.error('Error fetching calendar settings from Supabase:', err)
+        set({
+          hasFetchedCalendarSettings: true,
+        })
+      } finally {
+        set({ isLoadingCalendarSettings: false })
+        inflight.calendarSettings = null
+      }
+    })()
+
+    return inflight.calendarSettings
+  },
+
   fetchChurches: async ({ force = false } = {}) => {
     if (!isSupabaseConfigured) {
       set({ churches: [], hasFetchedChurches: true })
@@ -176,7 +291,18 @@ const useStore = create((set, get) => ({
     if (!force && get().hasFetchedChurches) return
     if (inflight.churches) return inflight.churches
 
-    set({ isLoadingChurches: true, churchesError: null })
+    if (force) {
+      clearCache('churches')
+    } else {
+      const cached = readCache('churches', CACHE_TTL.churches)
+      if (cached) {
+        set({ churches: cached.data, hasFetchedChurches: true })
+        if (cached.isFresh) return
+      }
+    }
+
+    const showLoading = force || !get().hasFetchedChurches
+    set({ isLoadingChurches: showLoading, churchesError: null })
     inflight.churches = (async () => {
       try {
         const { data, error } = await supabase
@@ -186,10 +312,12 @@ const useStore = create((set, get) => ({
 
         if (error) throw error
 
-        set({ churches: data || [], hasFetchedChurches: true })
+        const nextChurches = data || []
+        writeCache('churches', nextChurches)
+        set({ churches: nextChurches, hasFetchedChurches: true })
       } catch (err) {
         console.error('Error fetching churches from Supabase:', err)
-        set({ churchesError: err.message, churches: [], hasFetchedChurches: true })
+        set({ churchesError: err.message, hasFetchedChurches: true })
       } finally {
         set({ isLoadingChurches: false })
         inflight.churches = null

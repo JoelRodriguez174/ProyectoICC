@@ -12,8 +12,8 @@ const AdminRoute = () => {
 
   if (isCheckingAuth) {
     return (
-      <div className="min-h-screen bg-black text-white flex items-center justify-center">
-        <span className="text-xs font-black uppercase tracking-[0.4em] text-white/60 animate-pulse">
+      <div className="min-h-screen bg-canvas text-ink flex items-center justify-center">
+        <span className="text-sm font-semibold text-ink-muted animate-pulse">
           Verificando acceso administrativo...
         </span>
       </div>

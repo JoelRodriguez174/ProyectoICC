@@ -24,9 +24,26 @@ const mockPublicSupabase = async (page) => {
           location: 'Templo Central',
           speaker: 'Pastor Invitado',
           description: 'Una noche especial de adoración y palabra.',
+          replaces_regular_services: true,
+          is_featured: true,
           time: [{ day: 'Especial', time: '20:30 hs' }],
         },
       ]),
+    })
+  })
+
+  await page.route('https://mock-project.supabase.co/rest/v1/calendar_settings*', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        id: 1,
+        default_view: 'grid',
+        highlight_window_days: 30,
+        show_regular_services: true,
+        hero_title: 'Calendario',
+        hero_subtitle: 'Reuniones semanales, campañas y actividades especiales de nuestra comunidad.',
+      }),
     })
   })
 
@@ -88,21 +105,28 @@ test.describe('Flujos Públicos de ProyectoICCVM', () => {
   }) => {
     await page.goto('/')
 
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('CASA DEL ALFARERO')
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Casa del Alfarero')
 
-    // Verificar que el logo cargó en formato WebP
     const logoImg = page.locator('header img[src="/logo.webp"]')
     await expect(logoImg).toBeVisible()
 
-    // Verificar que SpontaneousEventSection aparece y recibe .reveal-active al scrollear
     const eventSection = page.getByTestId('spontaneous-event-section')
     await expect(eventSection).toBeAttached()
     await eventSection.scrollIntoViewIfNeeded()
     await expect(eventSection).toHaveClass(/reveal-active/)
     await expect(eventSection).toContainText('Noche de Adoración E2E')
+
+    // Verificar carrusel de Comunidad y reuniones especiales con flechas laterales
+    const nextArrow = page.getByRole('button', { name: 'Deslizar hacia la derecha' })
+    await nextArrow.scrollIntoViewIfNeeded()
+    await expect(nextArrow).toBeVisible()
+    await nextArrow.click()
+    await expect(page.getByRole('region', { name: /Reuniones especiales y ministerios/i })).toContainText(
+      'Noche de Adoración E2E'
+    )
   })
 
-  test('Calendario navega entre meses, no muestra fechas falsas en eventos de 1 día y abre/cierra modal con Escape', async ({
+  test('Calendario soporta vista Mes/Agenda, filtros por categoría y acciones Google Calendar / .ics / WhatsApp en modal', async ({
     page,
   }) => {
     await page.goto('/calendario')
@@ -116,14 +140,27 @@ test.describe('Flujos Públicos de ProyectoICCVM', () => {
     await page.getByRole('button', { name: 'Mes Actual' }).click()
     await expect(heading).toHaveText(initialMonthText)
 
-    // Tarjeta de evento próximo de 1 solo día NO debe mostrar el bug viejo "18 OCT"
+    // Cambiar a vista Agenda y volver a Mes
+    await page.getByRole('button', { name: 'Agenda', exact: true }).click()
+    await expect(page.getByTestId('calendar-agenda-view')).toBeVisible()
+
+    await page.getByRole('button', { name: 'Mes', exact: true }).click()
+    await expect(page.getByTestId('selected-day-panel')).toBeVisible()
+
+    // Filtrar por Campañas y Retiros
+    await page.getByRole('button', { name: 'Campañas y Retiros' }).click()
+    await expect(page.getByRole('button', { name: 'Campañas y Retiros' })).toHaveAttribute('aria-pressed', 'true')
+
+    // Abrir modal desde la tarjeta de Eventos Especiales y comprobar acciones
     const upcomingBtn = page.getByRole('button', { name: /Noche de Adoración E2E/i }).last()
     await expect(upcomingBtn).toBeVisible()
     await upcomingBtn.click()
 
     const dialog = page.getByRole('dialog')
     await expect(dialog).toBeVisible()
-    await expect(dialog).toContainText('Noche de Adoración E2E')
+    await expect(dialog.getByRole('link', { name: /Google Calendar/i })).toBeVisible()
+    await expect(dialog.getByRole('button', { name: /Descargar \.ics/i })).toBeVisible()
+    await expect(dialog.getByRole('link', { name: /Compartir por WhatsApp/i })).toBeVisible()
 
     await page.keyboard.press('Escape')
     await expect(dialog).toBeHidden()
@@ -142,7 +179,6 @@ test.describe('Flujos Públicos de ProyectoICCVM', () => {
 
     await page.goto('/contacto')
 
-    // Enviar vacío debe mostrar errores
     await page.getByRole('button', { name: /ENVIAR PETICIÓN/i }).click()
     await expect(page.getByText('El nombre es obligatorio')).toBeVisible()
 
@@ -171,5 +207,24 @@ test.describe('Flujos Públicos de ProyectoICCVM', () => {
 
     await page.goto('/ruta-inexistente-404')
     await expect(page.getByRole('heading', { level: 1 })).toContainText('Página no encontrada')
+  })
+
+  test('Toggle de modo oscuro aplica clase .dark, persiste al recargar y vuelve a modo claro', async ({
+    page,
+  }) => {
+    await page.goto('/calendario')
+
+    const toggleDark = page.getByRole('button', { name: /Cambiar a modo oscuro/i })
+    await expect(toggleDark).toBeVisible()
+    await toggleDark.click()
+
+    await expect(page.locator('html')).toHaveClass(/\bdark\b/)
+
+    await page.reload()
+    await expect(page.locator('html')).toHaveClass(/\bdark\b/)
+
+    const toggleLight = page.getByRole('button', { name: /Cambiar a modo claro/i })
+    await toggleLight.click()
+    await expect(page.locator('html')).not.toHaveClass(/\bdark\b/)
   })
 })

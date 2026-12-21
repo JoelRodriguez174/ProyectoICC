@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { Clock, MapPin } from 'lucide-react'
+import { Clock, MapPin, Phone, ExternalLink } from 'lucide-react'
 import ChurchMap from '../components/molecules/ChurchMap'
 import InfoCard from '../components/molecules/InfoCard'
 import useStore from '../store/useStore'
@@ -21,49 +21,57 @@ const Ubication = () => {
   const groupedServices = groupRegularServicesByDay(regularServices)
   const mapUrl =
     'https://maps.google.com/maps?q=3%20de%20febrero%20660,%20Villa%20Mercedes,%20San%20Luis&t=&z=17&ie=UTF8&iwloc=&output=embed'
+  const externalMapUrl =
+    'https://www.google.com/maps/search/?api=1&query=3+de+Febrero+660,+Villa+Mercedes,+San+Luis,+Argentina'
 
   return (
-    <div className="relative min-h-screen w-full flex flex-col">
-      {/* Background Overlay */}
-      <div className="fixed inset-0 z-0">
-        <img
-          src="https://images.unsplash.com/photo-1515162305285-0293e4767cc2?auto=format&fit=crop&fm=webp&q=80&w=2000"
-          alt="Iglesia Casa del Alfarero"
-          className="w-full h-full object-cover"
-        />
-        <div className="absolute inset-0 bg-black/75" />
-      </div>
-
-      {/* Content Container */}
-      <div className="relative z-10 flex-1 px-4 md:px-12 pt-32 pb-24 max-w-7xl mx-auto w-full">
-        <div className="text-center mb-16">
-          <h1 className="text-5xl md:text-8xl font-black text-white uppercase tracking-tighter mb-4">Ubicación</h1>
-          <p className="text-white/60 text-lg md:text-xl font-medium max-w-2xl mx-auto uppercase tracking-widest">
-            Te esperamos en Villa Mercedes, San Luis.
+    <div className="min-h-screen bg-canvas text-ink pt-28 md:pt-32 pb-20">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+        <div className="max-w-3xl">
+          <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight text-ink mb-4">
+            Ubicación
+          </h1>
+          <p className="text-base sm:text-lg text-ink-muted leading-relaxed">
+            Te esperamos con las puertas abiertas en el corazón de Villa Mercedes, San Luis.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-stretch mb-24">
-          <InfoCard title="Ubicación" icon={MapPin}>
-            3 de Febrero 660 <br />
-            Villa Mercedes, San Luis <br />
-            Argentina
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
+          <InfoCard title="Dirección y contacto" icon={MapPin}>
+            <div className="space-y-4">
+              <p className="text-xl font-bold text-ink leading-snug">
+                3 de Febrero 660 <br />
+                Villa Mercedes, San Luis <br />
+                Argentina
+              </p>
+              <p className="flex items-center gap-2 text-sm text-ink-muted">
+                <Phone size={15} strokeWidth={1.75} className="text-accent" /> (2657) 51-2384
+              </p>
+              <a
+                href={externalMapUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-outline-dark text-xs py-2.5 px-5"
+              >
+                Abrir en Google Maps <ExternalLink size={14} strokeWidth={1.75} />
+              </a>
+            </div>
           </InfoCard>
 
-          <InfoCard title="Horarios" icon={Clock}>
-            <ul className="space-y-6">
+          <InfoCard title="Horarios de reuniones" icon={Clock}>
+            <ul className="space-y-4">
               {groupedServices.map((group) => (
                 <li
                   key={group.day_of_week}
-                  className="flex justify-between items-start border-b border-black/10 pb-2 gap-4"
+                  className="flex justify-between items-start border-b border-ink/10 pb-3 last:border-b-0 last:pb-0 gap-4"
                 >
-                  <span className="font-bold text-sm uppercase text-black">{group.day_label}</span>
-                  <span className="text-secondary text-sm text-right">
+                  <span className="font-bold text-base text-ink">{group.day_label}</span>
+                  <span className="text-ink-muted text-sm font-medium text-right">
                     {group.items
                       .map((svc) =>
                         svc.title && svc.title !== 'Servicio General' ? `${svc.time} (${svc.title})` : svc.time
                       )
-                      .join(' & ')}
+                      .join(' y ')}
                   </span>
                 </li>
               ))}
@@ -71,13 +79,8 @@ const Ubication = () => {
           </InfoCard>
         </div>
 
-        {/* Map Section */}
-        <div className="reveal-active">
-          <div className="flex items-center gap-4 mb-8">
-            <div className="h-px flex-1 bg-white/20" />
-            <h2 className="text-2xl font-black text-white uppercase tracking-tighter">Cómo llegar</h2>
-            <div className="h-px flex-1 bg-white/20" />
-          </div>
+        <div className="space-y-4">
+          <h2 className="text-2xl font-bold tracking-tight text-ink">Cómo llegar</h2>
           <ChurchMap mapUrl={mapUrl} />
         </div>
       </div>

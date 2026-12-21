@@ -4,29 +4,33 @@ cluster: ui
 universe: live
 status: verified
 entity: tailwind.config.js
-verified_at: 2026-12-17
+verified_at: 2026-12-21
 ---
 
 # Door Design System
 
-Identidad visual "Door Church" de alto contraste blanco y negro, tipografía audaz en mayúsculas (`font-black uppercase tracking-tighter`), botones sólidos y animaciones de scroll `.reveal`.
+Sistema visual editorial claro y vivo para Iglesia Casa del Alfarero: lienzo alabastro (`#F8F8F6`), superficies blancas (`#FFFFFF`), tinta carbón (`#111315`), acento único carmesí (`#D93829`), fuentes locales `Bricolage Grotesque` + `Plus Jakarta Sans` y fotografía a color real.
 
 ## Why this shape
 
-Mantiene consistencia editorial de alto impacto en todas las vistas públicas y administrativas usando tokens de Tailwind y utilidades CSS mínimas sin librerías de UI pesadas.
+Reemplaza los patrones genéricos de oscuridad/glassmorphism/grayscale por una identidad cálida, legible y consistente en todas las vistas públicas, con una sola escala de radios (`rounded-2xl`, `rounded-xl`, `rounded-full`) y contraste WCAG AA.
 
 ## Shape
 
-- Tokens en `tailwind.config.js`: `primary` (`#000000`), `secondary` (`#4b5563`), `accent` (`#ef4444`), `bg-main` (`#ffffff`), `bg-secondary` (`#f9fafb`)
-- Clases en `src/index.css`: `.btn-primary-door`, `.btn-outline-door`, `.nav-link`, `.reveal`, `.reveal-active`, `.section-hero`, `.scrollbar-dark`
-- Iconografía exclusiva: `lucide-react`
+- Tokens con variables CSS RGB (`:root` claro / `html.dark` oscuro Door Church) en `tailwind.config.js` y `src/index.css`:
+  - Claro: `canvas` (`#F8F8F6`), `surface` (`#FFFFFF`), `surface-muted` (`#EFEFED`), `ink` (`#111315`), `ink-muted` (`#525866`), `accent` (`#D93829`)
+  - Oscuro (`html.dark`): `canvas` (`#09090B`), `surface` (`#141417`), `surface-muted` (`#222226`), `ink` (`#FAFAFA`), `ink-muted` (`#A1A1AA`), `accent` (`#EF4444`)
+- Persistencia de tema en `src/utils/theme.js` y `useStore` (`toggleTheme`), aplicado antes del primer render en `src/main.jsx` (100% compatible con CSP `script-src 'self'`)
+- Fuentes auto-hospedadas en `src/main.jsx`: `@fontsource-variable/bricolage-grotesque` y `@fontsource-variable/plus-jakarta-sans`
+- Clases utilitarias en `src/index.css`: `.btn-primary`, `.btn-dark`, `.btn-outline-light`, `.btn-outline-dark`, `.reveal`, `.reveal-active`
+- Iconografía exclusiva: `lucide-react` (`strokeWidth={1.75}` estándar)
 - Imágenes: formato **WebP** optimizado (`public/logo.webp` y conversión automática a WebP al subir en Admin)
 
-Citations: `tailwind.config.js:8-16`, `src/index.css:5-87`
+Citations: `tailwind.config.js:8-24`, `src/main.jsx:3-4`, `src/index.css:5-88`
 
 ## Connected to
 
-- **owns:** tokens visuales y utilidades globales
+- **owns:** tokens visuales, tipografía local y utilidades globales
 - **owned-by:** Tailwind CSS v3 + PostCSS
 - **joins:** [Routing and Layout](routing-layout.md)
 - **looks-like-but-is-not:** lógica de dominio

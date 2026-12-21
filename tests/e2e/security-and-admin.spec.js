@@ -107,6 +107,15 @@ test.describe('Seguridad y Panel Admin (/admin)', () => {
     await expect(page).toHaveURL(/\/admin$/)
     await expect(page.getByRole('heading', { name: /Eventos y Calendario/i })).toBeVisible()
 
+    // Desplegar guía explicativa de la sección y alternar modo oscuro en el Admin
+    const guideBtn = page.getByRole('button', { name: /¿Para qué sirve Eventos y Calendario\?/i })
+    await guideBtn.click()
+    await expect(guideBtn).toHaveAttribute('aria-expanded', 'true')
+    await expect(page.getByText(/Se muestra en:/i)).toBeVisible()
+
+    await page.getByRole('button', { name: /Cambiar a modo oscuro/i }).click()
+    await expect(page.locator('html')).toHaveClass(/\bdark\b/)
+
     // Crear nuevo evento
     await page.getByRole('button', { name: /NUEVO EVENTO/i }).click()
     await page.getByLabel(/Título del Evento/i).fill('Campaña de Verano')

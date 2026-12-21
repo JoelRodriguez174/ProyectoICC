@@ -3,7 +3,9 @@ import { Plus, Pencil, Trash2, Save, X, Loader2, AlertCircle, Video } from 'luci
 import { supabase } from '../../utils/supabase'
 import useStore from '../../store/useStore'
 import { sanitizeVideoEmbedUrl, sanitizeImageUrl } from '../../utils/urlSanitizer'
+import { deleteStorageImageByUrl } from '../../utils/storageUpload'
 import WebpImageField from './WebpImageField'
+import AdminSectionGuide from './AdminSectionGuide'
 
 const slugify = (str) =>
   String(str || '')
@@ -27,6 +29,9 @@ const EMPTY_VIDEO = {
   duration: '',
   thumbnail: '',
 }
+
+const inputClass =
+  'w-full rounded-xl bg-canvas border border-ink/15 px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-muted/60 focus:border-ink'
 
 const MinistriesManager = () => {
   const { ministries, fetchMinistries, isLoadingMinistries } = useStore()
@@ -126,6 +131,7 @@ const MinistriesManager = () => {
     try {
       const { error: delErr } = await supabase.from('ministries').delete().eq('id', m.id)
       if (delErr) throw delErr
+      await deleteStorageImageByUrl(m.image)
       setFeedback(`Ministerio "${m.title}" eliminado.`)
       await fetchMinistries({ force: true })
     } catch (err) {
@@ -185,44 +191,71 @@ const MinistriesManager = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/10 pb-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-black uppercase tracking-tight">Ministerios y Videos</h2>
-          <p className="text-xs text-white/60 mt-1">
-            Todos los enlaces de YouTube/Vimeo se convierten automáticamente a formato embed seguro (`youtube-nocookie.com`).
+          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-ink">
+            Ministerios y Videos
+          </h2>
+          <p className="text-sm text-ink-muted mt-1">
+            Gestioná cada ministerio, su portada WebP y su lista de videos de YouTube o Vimeo.
           </p>
         </div>
-        <button type="button" onClick={openCreate} className="btn-primary-door">
-          <Plus size={16} /> NUEVO MINISTERIO
+        <button type="button" onClick={openCreate} className="btn-primary w-fit">
+          <Plus size={16} strokeWidth={2} /> Nuevo ministerio
         </button>
       </div>
 
+      <AdminSectionGuide
+        title="¿Para qué sirve Ministerios y Videos?"
+        summary="Permite crear y editar las áreas de servicio de la iglesia, con su página propia (/ministerios/nombre) y su reproductor de videos."
+        whereItAppears={['Página Ministerios', 'Detalle de cada Ministerio', 'Carrusel de Inicio']}
+        tips={[
+          'Podés pegar cualquier link normal de YouTube (watch?v=, youtu.be o Shorts) o Vimeo: se convierte automáticamente a un reproductor seguro.',
+          'El "Slug URL" se genera solo a partir del nombre y define la dirección web (ej. /ministerios/jovenes).',
+          'Tocá "+ Video" en cualquier ministerio para sumar predicaciones, testimonios o resúmenes a su galería.',
+        ]}
+      />
+
       {feedback && (
-        <div role="status" className="p-3.5 bg-green-950/60 border border-green-500 text-green-200 text-xs font-bold">
+        <div
+          role="status"
+          className="p-4 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-900 dark:bg-emerald-950/60 dark:border-emerald-500/40 dark:text-emerald-200 text-sm font-semibold"
+        >
           {feedback}
         </div>
       )}
 
       {error && (
-        <div role="alert" className="p-3.5 bg-red-950/60 border border-red-500 text-red-200 text-xs font-bold flex items-center gap-2">
-          <AlertCircle size={16} /> {error}
+        <div
+          role="alert"
+          className="p-4 rounded-xl bg-accent-soft border border-accent/30 text-accent text-sm font-semibold flex items-center gap-2"
+        >
+          <AlertCircle size={17} /> {error}
         </div>
       )}
 
       {isFormOpen && (
-        <form onSubmit={handleSubmit} className="bg-zinc-950 border-2 border-white/20 p-6 md:p-8 space-y-5">
-          <div className="flex items-center justify-between border-b border-white/10 pb-4">
-            <h3 className="text-lg font-black uppercase tracking-wider">
-              {editingId ? 'Editar Ministerio' : 'Nuevo Ministerio'}
+        <form
+          onSubmit={handleSubmit}
+          className="bg-surface rounded-2xl border border-ink/10 p-6 sm:p-8 shadow-sm space-y-5"
+        >
+          <div className="flex items-center justify-between border-b border-ink/10 pb-4">
+            <h3 className="text-xl font-bold text-ink">
+              {editingId ? 'Editar ministerio' : 'Nuevo ministerio'}
             </h3>
-            <button type="button" onClick={() => setIsFormOpen(false)} className="p-2 text-white/60 hover:text-white">
+            <button
+              type="button"
+              onClick={() => setIsFormOpen(false)}
+              className="p-2 rounded-full text-ink-muted hover:text-ink hover:bg-surface-muted"
+              aria-label="Cerrar formulario"
+            >
               <X size={20} />
             </button>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label htmlFor="min-title" className="block text-[11px] font-black uppercase tracking-widest mb-1.5">
+            <div className="space-y-1.5">
+              <label htmlFor="min-title" className="block text-sm font-semibold text-ink">
                 Nombre del Ministerio *
               </label>
               <input
@@ -237,12 +270,12 @@ const MinistriesManager = () => {
                     slug: editingId ? form.slug : slugify(e.target.value),
                   })
                 }
-                className="w-full bg-zinc-900 border border-white/20 px-3 py-2.5 text-sm text-white"
+                className={inputClass}
               />
             </div>
 
-            <div>
-              <label htmlFor="min-slug" className="block text-[11px] font-black uppercase tracking-widest mb-1.5">
+            <div className="space-y-1.5">
+              <label htmlFor="min-slug" className="block text-sm font-semibold text-ink">
                 Slug URL *
               </label>
               <input
@@ -252,13 +285,13 @@ const MinistriesManager = () => {
                 value={form.slug}
                 onChange={(e) => setForm({ ...form, slug: slugify(e.target.value) })}
                 placeholder="reuniones-especiales"
-                className="w-full bg-zinc-900 border border-white/20 px-3 py-2.5 text-sm text-white font-mono"
+                className={`${inputClass} font-mono`}
               />
             </div>
           </div>
 
-          <div>
-            <label htmlFor="min-desc" className="block text-[11px] font-black uppercase tracking-widest mb-1.5">
+          <div className="space-y-1.5">
+            <label htmlFor="min-desc" className="block text-sm font-semibold text-ink">
               Descripción *
             </label>
             <textarea
@@ -267,12 +300,12 @@ const MinistriesManager = () => {
               required
               value={form.description}
               onChange={(e) => setForm({ ...form, description: e.target.value })}
-              className="w-full bg-zinc-900 border border-white/20 px-3 py-2.5 text-sm text-white"
+              className={inputClass}
             />
           </div>
 
-          <div>
-            <label htmlFor="min-video" className="block text-[11px] font-black uppercase tracking-widest mb-1.5">
+          <div className="space-y-1.5">
+            <label htmlFor="min-video" className="block text-sm font-semibold text-ink">
               Video Destacado (URL de YouTube o Vimeo)
             </label>
             <input
@@ -281,47 +314,50 @@ const MinistriesManager = () => {
               value={form.featured_video}
               onChange={(e) => setForm({ ...form, featured_video: e.target.value })}
               placeholder="https://www.youtube.com/watch?v=..."
-              className="w-full bg-zinc-900 border border-white/20 px-3 py-2.5 text-sm text-white"
+              className={inputClass}
             />
           </div>
 
           <WebpImageField
             id="min-image"
-            label="Portada del Ministerio (WebP) *"
+            label="Portada del Ministerio *"
             value={form.image}
             onChange={(url) => setForm({ ...form, image: url })}
             folder="ministries"
+            recommendedSize="Recomendado: 1200 × 750 px (horizontal 16:10)"
           />
 
-          <div className="flex justify-end gap-3 pt-4 border-t border-white/10">
+          <div className="flex justify-end gap-3 pt-4 border-t border-ink/10">
             <button
               type="button"
               onClick={() => setIsFormOpen(false)}
-              className="px-6 py-3 border border-white/20 text-xs font-black uppercase tracking-widest"
+              className="btn-outline-dark py-2.5 px-5 text-xs"
             >
               Cancelar
             </button>
-            <button type="submit" disabled={isSaving} className="btn-primary-door disabled:opacity-50">
-              {isSaving ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
-              GUARDAR
+            <button type="submit" disabled={isSaving} className="btn-primary py-2.5 px-6 text-xs disabled:opacity-50">
+              {isSaving ? <Loader2 size={15} className="animate-spin" /> : <Save size={15} />}
+              Guardar
             </button>
           </div>
         </form>
       )}
 
       {isLoadingMinistries ? (
-        <div className="py-12 text-center text-white/50 text-xs font-bold uppercase tracking-widest animate-pulse">
-          Cargando ministerios...
+        <div className="space-y-4">
+          {[0, 1].map((i) => (
+            <div key={i} className="h-32 rounded-2xl bg-surface border border-ink/10 animate-pulse" />
+          ))}
         </div>
       ) : (
         <div className="space-y-4">
           {ministries.map((m) => (
-            <div key={m.id} className="bg-zinc-950 border border-white/15 p-5 space-y-4">
+            <div key={m.id} className="bg-surface rounded-2xl border border-ink/10 p-5 sm:p-6 space-y-4 shadow-sm">
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
-                  <span className="text-[10px] font-mono text-white/50">/ministerios/{m.slug}</span>
-                  <h3 className="text-lg font-black uppercase">{m.title}</h3>
-                  <p className="text-xs text-white/60 mt-1 line-clamp-2">{m.description}</p>
+                  <span className="text-xs font-mono text-ink-muted">/ministerios/{m.slug}</span>
+                  <h3 className="text-lg font-bold text-ink">{m.title}</h3>
+                  <p className="text-sm text-ink-muted mt-1 line-clamp-2">{m.description}</p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   <button
@@ -330,23 +366,23 @@ const MinistriesManager = () => {
                       setVideoMinistryId(videoMinistryId === m.id ? null : m.id)
                       setVideoForm(EMPTY_VIDEO)
                     }}
-                    className="px-3 py-2 border border-white/20 hover:bg-white hover:text-black text-[11px] font-black uppercase tracking-widest flex items-center gap-1.5"
+                    className="px-3.5 py-2 rounded-full border border-ink/15 text-ink hover:bg-ink hover:text-surface text-xs font-semibold transition-colors inline-flex items-center gap-1.5"
                   >
-                    <Video size={14} /> + Video ({m.galleryVideos?.length || 0})
+                    <Video size={14} strokeWidth={1.75} /> + Video ({m.galleryVideos?.length || 0})
                   </button>
                   <button
                     type="button"
                     onClick={() => openEdit(m)}
-                    className="px-3 py-2 border border-white/20 hover:bg-white hover:text-black text-[11px] font-black uppercase tracking-widest flex items-center gap-1.5"
+                    className="px-3.5 py-2 rounded-full border border-ink/15 text-ink hover:bg-ink hover:text-surface text-xs font-semibold transition-colors inline-flex items-center gap-1.5"
                   >
-                    <Pencil size={14} /> Editar
+                    <Pencil size={13} strokeWidth={1.75} /> Editar
                   </button>
                   <button
                     type="button"
                     onClick={() => handleDeleteMinistry(m)}
-                    className="px-3 py-2 border border-red-500/40 text-red-400 hover:bg-red-600 hover:text-white text-[11px] font-black uppercase tracking-widest flex items-center gap-1.5"
+                    className="px-3.5 py-2 rounded-full bg-accent-soft text-accent hover:bg-accent hover:text-white text-xs font-semibold transition-colors inline-flex items-center gap-1.5"
                   >
-                    <Trash2 size={14} /> Eliminar
+                    <Trash2 size={13} strokeWidth={1.75} /> Eliminar
                   </button>
                 </div>
               </div>
@@ -354,11 +390,9 @@ const MinistriesManager = () => {
               {videoMinistryId === m.id && (
                 <form
                   onSubmit={(e) => handleAddGalleryVideo(e, m.id)}
-                  className="p-4 bg-white/5 border border-white/10 space-y-3"
+                  className="p-5 rounded-xl bg-canvas border border-ink/10 space-y-4"
                 >
-                  <h4 className="text-xs font-black uppercase tracking-widest text-red-400">
-                    Agregar video a {m.title}
-                  </h4>
+                  <h4 className="text-sm font-bold text-accent">Agregar video a {m.title}</h4>
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                     <input
                       type="text"
@@ -366,7 +400,7 @@ const MinistriesManager = () => {
                       value={videoForm.title}
                       onChange={(e) => setVideoForm({ ...videoForm, title: e.target.value })}
                       placeholder="Título del video *"
-                      className="bg-zinc-900 border border-white/20 px-3 py-2 text-xs text-white"
+                      className="rounded-xl bg-surface border border-ink/15 px-3.5 py-2 text-xs text-ink"
                     />
                     <input
                       type="url"
@@ -374,58 +408,57 @@ const MinistriesManager = () => {
                       value={videoForm.video_url}
                       onChange={(e) => setVideoForm({ ...videoForm, video_url: e.target.value })}
                       placeholder="URL YouTube o Vimeo *"
-                      className="bg-zinc-900 border border-white/20 px-3 py-2 text-xs text-white"
+                      className="rounded-xl bg-surface border border-ink/15 px-3.5 py-2 text-xs text-ink"
                     />
                     <input
                       type="text"
                       value={videoForm.duration}
                       onChange={(e) => setVideoForm({ ...videoForm, duration: e.target.value })}
                       placeholder="Duración (ej: 45 min)"
-                      className="bg-zinc-900 border border-white/20 px-3 py-2 text-xs text-white"
+                      className="rounded-xl bg-surface border border-ink/15 px-3.5 py-2 text-xs text-ink"
                     />
                   </div>
                   <WebpImageField
                     id={`vid-thumb-${m.id}`}
-                    label="Miniatura (WebP)"
+                    label="Miniatura del video"
                     value={videoForm.thumbnail}
                     onChange={(url) => setVideoForm({ ...videoForm, thumbnail: url })}
                     folder="ministries"
                     maxWidth={800}
+                    recommendedSize="Recomendado: 800 × 500 px (horizontal 16:10)"
                   />
                   <div className="flex justify-end gap-2">
                     <button
                       type="button"
                       onClick={() => setVideoMinistryId(null)}
-                      className="px-4 py-2 text-xs font-bold uppercase border border-white/20"
+                      className="btn-outline-dark py-2 px-4 text-xs"
                     >
                       Cancelar
                     </button>
-                    <button type="submit" disabled={isSaving} className="btn-primary-door py-2 px-4">
-                      GUARDAR VIDEO
+                    <button type="submit" disabled={isSaving} className="btn-primary py-2 px-5 text-xs">
+                      Guardar video
                     </button>
                   </div>
                 </form>
               )}
 
               {m.galleryVideos && m.galleryVideos.length > 0 && (
-                <div className="pt-3 border-t border-white/10 space-y-2">
-                  <span className="text-[10px] font-black uppercase tracking-widest text-white/50">
-                    Videos en galería
-                  </span>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div className="pt-4 border-t border-ink/10 space-y-2.5">
+                  <span className="text-xs font-semibold text-ink-muted">Videos en galería</span>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     {m.galleryVideos.map((v) => (
                       <div
                         key={v.id}
-                        className="flex items-center justify-between gap-2 p-2.5 bg-white/5 border border-white/10 text-xs"
+                        className="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-canvas border border-ink/10 text-xs"
                       >
-                        <span className="truncate font-bold">{v.title}</span>
+                        <span className="truncate font-semibold text-ink">{v.title}</span>
                         <button
                           type="button"
                           onClick={() => handleDeleteVideo(v)}
-                          className="text-red-400 hover:text-red-300 flex-shrink-0"
+                          className="text-accent hover:opacity-75 flex-shrink-0 p-1"
                           aria-label={`Eliminar video ${v.title}`}
                         >
-                          <Trash2 size={14} />
+                          <Trash2 size={14} strokeWidth={1.75} />
                         </button>
                       </div>
                     ))}

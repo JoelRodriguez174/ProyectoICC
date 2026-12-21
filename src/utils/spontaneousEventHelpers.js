@@ -1,8 +1,8 @@
 import { toLocalDateStr } from './dateAndTime'
 
 /**
- * Filtra el evento especial o campaña más próximo dentro de una ventana local (por defecto 30 días).
- * Usa exclusivamente fechas locales YYYY-MM-DD para evitar desfasajes UTC en Argentina (UTC-3).
+ * Filtra el evento especial destacado más próximo dentro de una ventana local configurable.
+ * Respeta el flag `is_featured` (si es false, no se destaca en Home/Banner).
  *
  * @param {Array} events
  * @param {number} [windowDays=30]
@@ -22,6 +22,7 @@ export const getSpontaneousEvent = (events = [], windowDays = 30, referenceDate 
 
   const activeEvents = events.filter((e) => {
     if (!e?.start_date) return false
+    if (e.is_featured === false) return false
     const endDate = e.end_date || e.start_date
     return endDate >= todayStr && e.start_date <= maxLimitStr
   })
@@ -34,11 +35,11 @@ export const getSpontaneousEvent = (events = [], windowDays = 30, referenceDate 
   const effectiveEnd = event.end_date || event.start_date
   const isToday = event.start_date <= todayStr && effectiveEnd >= todayStr
 
-  let badgeText = '¡EVENTO ESPECIAL!'
+  let badgeText = 'Evento especial'
   if (isToday) {
-    badgeText = '¡HOY EN VIVO!'
+    badgeText = 'Hoy en vivo'
   } else if (event.category) {
-    badgeText = `¡${event.category.toUpperCase()} PRÓXIMA!`
+    badgeText = `Próxima ${event.category}`
   }
 
   return {

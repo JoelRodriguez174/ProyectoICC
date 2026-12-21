@@ -22,22 +22,18 @@ class ErrorBoundary extends React.Component {
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen bg-black text-white flex flex-col items-center justify-center px-6 text-center">
-          <span className="text-[10px] font-black uppercase tracking-[0.5em] text-red-500 mb-4">
-            Error Inesperado
-          </span>
-          <h1 className="text-4xl md:text-6xl font-black uppercase tracking-tighter mb-6">
+        <div className="min-h-[80dvh] bg-canvas text-ink flex flex-col items-center justify-center px-6 text-center">
+          <p className="text-xs font-semibold uppercase tracking-widest text-accent mb-3">
+            Error inesperado
+          </p>
+          <h1 className="text-4xl md:text-5xl font-bold tracking-tight mb-4">
             Algo salió mal
           </h1>
-          <p className="text-white/60 max-w-md mb-8 text-sm">
-            Ocurrió un inconveniente al renderizar esta vista. Podés volver al inicio e intentarlo nuevamente.
+          <p className="text-ink-muted max-w-md mb-8 text-base">
+            Ocurrió un inconveniente al cargar esta vista. Podés volver al inicio e intentarlo nuevamente.
           </p>
-          <button
-            type="button"
-            onClick={this.handleReload}
-            className="btn-primary-door"
-          >
-            VOLVER AL INICIO
+          <button type="button" onClick={this.handleReload} className="btn-primary">
+            Volver al inicio
           </button>
         </div>
       )

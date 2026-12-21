@@ -1,6 +1,6 @@
 const ChurchMap = ({ mapUrl }) => {
   return (
-    <div className="lg:col-span-2 h-[600px] border-4 border-black p-2 bg-white">
+    <div className="h-[460px] md:h-[540px] rounded-2xl border border-ink/10 overflow-hidden bg-surface shadow-sm">
       <iframe
         src={mapUrl}
         width="100%"
@@ -10,8 +10,8 @@ const ChurchMap = ({ mapUrl }) => {
         loading="lazy"
         referrerPolicy="no-referrer-when-downgrade"
         title="Ubicación de la Iglesia"
-        className="grayscale hover:grayscale-0 transition-all duration-700"
-      ></iframe>
+        className="w-full h-full"
+      />
     </div>
   )
 }

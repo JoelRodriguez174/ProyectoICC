@@ -19,7 +19,7 @@ El frontend opera con `VITE_SUPABASE_ANON_KEY` en el navegador; toda autorizaci√
 
 - Proyecto Supabase: `evfxifbbzooktasdnbfg`
 - Cliente browser: `src/utils/supabase.js:1-19`
-- Tablas con RLS habilitado: `calendar_events`, `regular_services`, `ministries`, `ministry_gallery_videos`, `church_locations`, `admin_users`
+- Tablas con RLS habilitado: `calendar_events`, `calendar_settings`, `regular_services`, `ministries`, `ministry_gallery_videos`, `church_locations`, `admin_users`
 - Helper privado: `private.is_admin()` (`SECURITY DEFINER`, `SET search_path = ''`)
 - Bucket Storage `media`: `public = true`, l√≠mite `5 MB`, `allowed_mime_types = ['image/webp']`, escritura restringida a `private.is_admin()`
 
