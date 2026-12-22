@@ -4,7 +4,7 @@ cluster: infra
 universe: live
 status: verified
 entity: src/store/useAuthStore.js
-verified_at: 2026-12-17
+verified_at: 2026-12-21
 ---
 
 # Admin Auth
@@ -17,9 +17,9 @@ Impide que cualquier usuario autenticado común escriba en la base de datos o in
 
 ## Shape
 
-- Store de sesión: `src/store/useAuthStore.js` (`initialize`, `signIn`, `signOut`, `isAdmin`)
-- Guard de ruta: `src/components/admin/AdminRoute.jsx` (redirige anónimos/no-admin a `/admin/login`)
-- Login UI: `src/pages/admin/AdminLogin.jsx`
+- Store de sesión: `src/store/useAuthStore.js` (`initialize`, `signIn`, `signOut`, `isAdmin`, expiración por inactividad tras 30 minutos vía `ADMIN_IDLE_TIMEOUT_MS` y `iccvm_admin_last_activity`)
+- Guard de ruta: `src/components/admin/AdminRoute.jsx` (redirige anónimos/no-admin a `/admin/login` y monitorea actividad del usuario + `visibilitychange` para cerrar sesión tras 30 min sin actividad)
+- Login UI: `src/pages/admin/AdminLogin.jsx` (bloqueo temporal de 30s tras 5 intentos fallidos + aviso si la sesión expiró por inactividad)
 - Dashboard lazy-loaded: `src/pages/admin/AdminDashboard.jsx`
 
 Citations: `src/store/useAuthStore.js:1-147`, `src/components/admin/AdminRoute.jsx:1-27`, `src/pages/admin/AdminLogin.jsx:1-125`

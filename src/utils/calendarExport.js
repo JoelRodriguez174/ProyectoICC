@@ -50,7 +50,7 @@ export const buildGoogleCalendarUrl = (event) => {
   const detailsParts = [
     event.description || '',
     timeText ? `Horarios: ${timeText}` : '',
-    event.speaker ? `Invitados: ${event.speaker}` : '',
+    event.speaker ? `Pastor: ${event.speaker}` : '',
     'Iglesia Casa del Alfarero, Villa Mercedes, San Luis.',
   ].filter(Boolean)
 
@@ -103,7 +103,7 @@ export const buildIcsContent = (event) => {
   const description = [
     event?.description || '',
     timeText ? `Horarios: ${timeText}` : '',
-    event?.speaker ? `Invitados: ${event.speaker}` : '',
+    event?.speaker ? `Pastor: ${event.speaker}` : '',
   ]
     .filter(Boolean)
     .join('\n')

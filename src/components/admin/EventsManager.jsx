@@ -2,11 +2,29 @@ import { useState, useEffect } from 'react'
 import { Plus, Pencil, Trash2, Calendar, Clock, MapPin, Save, X, Loader2, AlertCircle } from 'lucide-react'
 import { supabase } from '../../utils/supabase'
 import useStore from '../../store/useStore'
-import { normalizeEventTimes, formatTimeDisplay, toLocalDateStr } from '../../utils/dateAndTime'
+import {
+  normalizeEventTimes,
+  formatTimeDisplay,
+  toLocalDateStr,
+  parseTimeToHHMM,
+  formatTimeHs,
+} from '../../utils/dateAndTime'
 import { sanitizeImageUrl } from '../../utils/urlSanitizer'
 import { deleteStorageImageByUrl } from '../../utils/storageUpload'
 import WebpImageField from './WebpImageField'
 import AdminSectionGuide from './AdminSectionGuide'
+import TimePickerField from './TimePickerField'
+
+const DAY_OPTIONS = [
+  { value: '', label: 'Todos los días / Sin día específico' },
+  { value: 'Lunes', label: 'Lunes' },
+  { value: 'Martes', label: 'Martes' },
+  { value: 'Miércoles', label: 'Miércoles' },
+  { value: 'Jueves', label: 'Jueves' },
+  { value: 'Viernes', label: 'Viernes' },
+  { value: 'Sábado', label: 'Sábado' },
+  { value: 'Domingo', label: 'Domingo' },
+]
 
 const EMPTY_FORM = {
   title: '',
@@ -15,14 +33,12 @@ const EMPTY_FORM = {
   end_date: '',
   location: '3 de Febrero 660, Villa Mercedes',
   speaker: '',
-  speaker_title: '',
-  price: '',
   description: '',
   image: '',
   pastor_image: '',
   replaces_regular_services: true,
   is_featured: true,
-  times: [{ day: '', time: '20:00 hs' }],
+  times: [{ day: '', time: '20:00' }],
 }
 
 const CATEGORIES = [
@@ -60,6 +76,7 @@ const EventsManager = () => {
 
   const openEdit = (ev) => {
     const parsedTimes = normalizeEventTimes(ev.time)
+    const validDays = new Set(DAY_OPTIONS.map((d) => d.value))
     setEditingId(ev.id)
     setForm({
       title: ev.title || '',
@@ -68,8 +85,6 @@ const EventsManager = () => {
       end_date: ev.end_date || '',
       location: ev.location || '',
       speaker: ev.speaker || '',
-      speaker_title: ev.speaker_title || '',
-      price: ev.price || '',
       description: ev.description || '',
       image: ev.image || ev.bg_image || '',
       pastor_image: ev.pastor_image || '',
@@ -77,8 +92,14 @@ const EventsManager = () => {
       is_featured: ev.is_featured !== false,
       times:
         parsedTimes.length > 0
-          ? parsedTimes.map((t) => ({ day: t.day === 'Horario' ? '' : t.day, time: t.time }))
-          : [{ day: '', time: '' }],
+          ? parsedTimes.map((t) => {
+              const rawDay = t.day === 'Horario' ? '' : t.day
+              return {
+                day: validDays.has(rawDay) ? rawDay : '',
+                time: parseTimeToHHMM(t.time, '20:00'),
+              }
+            })
+          : [{ day: '', time: '20:00' }],
     })
     setError(null)
     setFeedback(null)
@@ -95,7 +116,7 @@ const EventsManager = () => {
   const addTimeRow = () => {
     setForm((prev) => ({
       ...prev,
-      times: [...prev.times, { day: '', time: '' }],
+      times: [...prev.times, { day: '', time: '20:00' }],
     }))
   }
 
@@ -122,8 +143,8 @@ const EventsManager = () => {
     }
 
     const cleanedTimes = form.times
-      .map((t) => ({ day: t.day.trim(), time: t.time.trim() }))
       .filter((t) => t.time)
+      .map((t) => ({ day: t.day.trim(), time: formatTimeHs(t.time) }))
 
     const payload = {
       title: form.title.trim(),
@@ -132,8 +153,8 @@ const EventsManager = () => {
       end_date: form.end_date || null,
       location: form.location.trim() || null,
       speaker: form.speaker.trim() || null,
-      speaker_title: form.speaker_title.trim() || null,
-      price: form.price.trim() || null,
+      speaker_title: null,
+      price: null,
       description: form.description.trim() || null,
       image: sanitizeImageUrl(form.image, '') || null,
       bg_image: sanitizeImageUrl(form.image, '') || null,
@@ -339,49 +360,21 @@ const EventsManager = () => {
             </div>
 
             <div className="space-y-1.5">
-              <label htmlFor="ev-price" className="block text-sm font-semibold text-ink">
-                Entrada / Costo (opcional)
-              </label>
-              <input
-                id="ev-price"
-                type="text"
-                value={form.price}
-                onChange={(e) => setForm({ ...form, price: e.target.value })}
-                placeholder="Entrada libre y gratuita"
-                className={inputClass}
-              />
-            </div>
-
-            <div className="space-y-1.5">
               <label htmlFor="ev-speaker" className="block text-sm font-semibold text-ink">
-                Pastor / Invitados (opcional)
+                Pastor (opcional)
               </label>
               <input
                 id="ev-speaker"
                 type="text"
                 value={form.speaker}
                 onChange={(e) => setForm({ ...form, speaker: e.target.value })}
-                placeholder="Ej: Pastor Juan Pérez y Esposa"
-                className={inputClass}
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <label htmlFor="ev-speaker-title" className="block text-sm font-semibold text-ink">
-                Subtítulo de Invitados (opcional)
-              </label>
-              <input
-                id="ev-speaker-title"
-                type="text"
-                value={form.speaker_title}
-                onChange={(e) => setForm({ ...form, speaker_title: e.target.value })}
-                placeholder="Invitados especiales"
+                placeholder="Ej: Pastor Juan Pérez"
                 className={inputClass}
               />
             </div>
           </div>
 
-          {/* Editor Visual de Horarios JSONB */}
+          {/* Editor Estructurado de Horarios JSONB */}
           <div className="space-y-3 p-5 rounded-xl bg-canvas border border-ink/10">
             <div className="flex items-center justify-between gap-3">
               <span className="text-sm font-semibold text-ink">Horarios del evento (formato 24 hs)</span>
@@ -393,28 +386,39 @@ const EventsManager = () => {
                 + Agregar horario
               </button>
             </div>
-            <div className="space-y-2">
+            <div className="space-y-2.5">
               {form.times.map((row, idx) => (
-                <div key={idx} className="flex flex-col sm:flex-row gap-2">
-                  <input
-                    type="text"
+                <div
+                  key={idx}
+                  className="flex flex-col lg:flex-row lg:items-center gap-2.5 p-3 rounded-xl bg-surface border border-ink/10"
+                >
+                  <select
+                    aria-label={`Día del horario ${idx + 1}`}
                     value={row.day}
                     onChange={(e) => updateTimeRow(idx, 'day', e.target.value)}
-                    placeholder="Día (ej: Viernes, Sábado o dejar vacío)"
-                    className="sm:w-1/2 rounded-xl bg-surface border border-ink/15 px-3.5 py-2 text-xs text-ink"
-                  />
-                  <input
-                    type="text"
-                    value={row.time}
-                    onChange={(e) => updateTimeRow(idx, 'time', e.target.value)}
-                    placeholder="Horario (ej: 20:00 hs)"
-                    className="sm:w-1/2 rounded-xl bg-surface border border-ink/15 px-3.5 py-2 text-xs text-ink"
-                  />
+                    className="lg:w-56 rounded-xl bg-canvas border border-ink/15 px-3 py-2 text-xs font-semibold text-ink focus:border-ink"
+                  >
+                    {DAY_OPTIONS.map((opt) => (
+                      <option key={opt.value || 'any'} value={opt.value}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
+
+                  <div className="flex-1">
+                    <TimePickerField
+                      compact
+                      ariaLabel={`Horario ${idx + 1}`}
+                      value={row.time}
+                      onChange={(nextHHMM) => updateTimeRow(idx, 'time', nextHHMM)}
+                    />
+                  </div>
+
                   {form.times.length > 1 && (
                     <button
                       type="button"
                       onClick={() => removeTimeRow(idx)}
-                      className="px-3 py-2 rounded-xl bg-accent-soft text-accent hover:bg-accent hover:text-white transition-colors"
+                      className="self-end lg:self-auto px-3 py-2 rounded-xl bg-accent-soft text-accent hover:bg-accent hover:text-white transition-colors"
                       aria-label="Quitar fila de horario"
                     >
                       <X size={14} />

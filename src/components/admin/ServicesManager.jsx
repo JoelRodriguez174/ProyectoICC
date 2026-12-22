@@ -2,7 +2,9 @@ import { useState, useEffect } from 'react'
 import { Plus, Pencil, Trash2, Save, X, Loader2, AlertCircle, Clock } from 'lucide-react'
 import { supabase } from '../../utils/supabase'
 import useStore from '../../store/useStore'
+import { parseTimeToHHMM, formatTimeHs } from '../../utils/dateAndTime'
 import AdminSectionGuide from './AdminSectionGuide'
+import TimePickerField from './TimePickerField'
 
 const DAYS = [
   { value: 0, label: 'Domingo' },
@@ -17,7 +19,7 @@ const DAYS = [
 const EMPTY_SERVICE = {
   day_of_week: 3,
   title: 'Servicio General',
-  time: '20:00 hs',
+  time: '20:00',
   category: 'servicio',
   location: '3 de Febrero 660, Villa Mercedes',
   sort_order: 1,
@@ -53,7 +55,7 @@ const ServicesManager = () => {
     setForm({
       day_of_week: Number(svc.day_of_week),
       title: svc.title || '',
-      time: svc.time || '',
+      time: parseTimeToHHMM(svc.time, '20:00'),
       category: svc.category || 'servicio',
       location: svc.location || '3 de Febrero 660, Villa Mercedes',
       sort_order: svc.sort_order ?? 0,
@@ -74,7 +76,7 @@ const ServicesManager = () => {
       day_of_week: dayMeta.value,
       day_label: dayMeta.label,
       title: form.title.trim(),
-      time: form.time.trim(),
+      time: formatTimeHs(form.time),
       category: form.category,
       location: form.location.trim() || null,
       sort_order: Number(form.sort_order) || 0,
@@ -214,18 +216,15 @@ const ServicesManager = () => {
               </select>
             </div>
 
-            <div className="space-y-1.5">
+            <div className="space-y-1.5 md:col-span-2">
               <label htmlFor="svc-time" className="block text-sm font-semibold text-ink">
-                Horario *
+                Horario (24 hs) *
               </label>
-              <input
+              <TimePickerField
                 id="svc-time"
-                type="text"
-                required
+                ariaLabel="Horario de la reunión"
                 value={form.time}
-                onChange={(e) => setForm({ ...form, time: e.target.value })}
-                placeholder="Ej: 20:00 hs"
-                className={inputClass}
+                onChange={(nextHHMM) => setForm({ ...form, time: nextHHMM })}
               />
             </div>
 

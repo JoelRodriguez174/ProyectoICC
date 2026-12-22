@@ -11,7 +11,8 @@ const AdminLogin = () => {
 
   const navigate = useNavigate()
   const location = useLocation()
-  const { isAdmin, initialize, signIn } = useAuthStore()
+  const { isAdmin, initialize, signIn, sessionExpiredReason, clearSessionExpiredReason } =
+    useAuthStore()
   const { theme, toggleTheme } = useStore()
 
   const [email, setEmail] = useState('')
@@ -101,6 +102,16 @@ const AdminLogin = () => {
           </p>
         </div>
 
+        {sessionExpiredReason && !error && (
+          <div
+            role="status"
+            className="mb-6 p-3.5 rounded-xl bg-surface-muted border border-ink/15 text-ink text-xs font-semibold flex items-center gap-2.5"
+          >
+            <AlertCircle size={18} strokeWidth={1.75} className="flex-shrink-0 text-accent" />
+            <span>{sessionExpiredReason}</span>
+          </div>
+        )}
+
         {error && (
           <div
             role="alert"
@@ -122,7 +133,10 @@ const AdminLogin = () => {
               required
               autoComplete="email"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(e) => {
+                setEmail(e.target.value)
+                if (sessionExpiredReason) clearSessionExpiredReason()
+              }}
               placeholder="admin@iglesia.com"
               className="w-full rounded-xl bg-canvas border border-ink/15 px-4 py-3 text-sm text-ink placeholder:text-ink-muted/60 focus:border-ink"
             />

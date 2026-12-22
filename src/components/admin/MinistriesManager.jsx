@@ -17,7 +17,6 @@ const slugify = (str) =>
 
 const EMPTY_MINISTRY = {
   title: '',
-  slug: '',
   description: '',
   image: '',
   featured_video: '',
@@ -60,7 +59,6 @@ const MinistriesManager = () => {
     setEditingId(m.id)
     setForm({
       title: m.title || '',
-      slug: m.slug || '',
       description: m.description || '',
       image: m.image || '',
       featured_video: m.featuredVideo || '',
@@ -70,16 +68,31 @@ const MinistriesManager = () => {
     setIsFormOpen(true)
   }
 
+  const buildUniqueSlug = (title) => {
+    const base = slugify(title) || `ministerio-${Date.now()}`
+    const taken = new Set(
+      ministries.filter((m) => m.id !== editingId).map((m) => m.slug)
+    )
+    if (!taken.has(base)) return base
+    let suffix = 2
+    while (taken.has(`${base}-${suffix}`)) {
+      suffix += 1
+    }
+    return `${base}-${suffix}`
+  }
+
   const handleSubmit = async (e) => {
     e.preventDefault()
     setError(null)
     setFeedback(null)
 
-    const cleanSlug = slugify(form.slug || form.title)
-    if (!form.title.trim() || !cleanSlug || !form.description.trim() || !form.image.trim()) {
-      setError('Título, slug, descripción e imagen son obligatorios.')
+    if (!form.title.trim() || !form.description.trim() || !form.image.trim()) {
+      setError('Nombre, descripción e imagen son obligatorios.')
       return
     }
+
+    const existing = editingId ? ministries.find((m) => m.id === editingId) : null
+    const cleanSlug = existing?.slug || buildUniqueSlug(form.title)
 
     let safeFeaturedVideo = null
     if (form.featured_video.trim()) {
@@ -207,11 +220,10 @@ const MinistriesManager = () => {
 
       <AdminSectionGuide
         title="¿Para qué sirve Ministerios y Videos?"
-        summary="Permite crear y editar las áreas de servicio de la iglesia, con su página propia (/ministerios/nombre) y su reproductor de videos."
+        summary="Permite crear y editar las áreas de servicio de la iglesia, con su página propia y su reproductor de videos."
         whereItAppears={['Página Ministerios', 'Detalle de cada Ministerio', 'Carrusel de Inicio']}
         tips={[
           'Podés pegar cualquier link normal de YouTube (watch?v=, youtu.be o Shorts) o Vimeo: se convierte automáticamente a un reproductor seguro.',
-          'El "Slug URL" se genera solo a partir del nombre y define la dirección web (ej. /ministerios/jovenes).',
           'Tocá "+ Video" en cualquier ministerio para sumar predicaciones, testimonios o resúmenes a su galería.',
         ]}
       />
@@ -253,41 +265,18 @@ const MinistriesManager = () => {
             </button>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="space-y-1.5">
-              <label htmlFor="min-title" className="block text-sm font-semibold text-ink">
-                Nombre del Ministerio *
-              </label>
-              <input
-                id="min-title"
-                type="text"
-                required
-                value={form.title}
-                onChange={(e) =>
-                  setForm({
-                    ...form,
-                    title: e.target.value,
-                    slug: editingId ? form.slug : slugify(e.target.value),
-                  })
-                }
-                className={inputClass}
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <label htmlFor="min-slug" className="block text-sm font-semibold text-ink">
-                Slug URL *
-              </label>
-              <input
-                id="min-slug"
-                type="text"
-                required
-                value={form.slug}
-                onChange={(e) => setForm({ ...form, slug: slugify(e.target.value) })}
-                placeholder="reuniones-especiales"
-                className={`${inputClass} font-mono`}
-              />
-            </div>
+          <div className="space-y-1.5">
+            <label htmlFor="min-title" className="block text-sm font-semibold text-ink">
+              Nombre del Ministerio *
+            </label>
+            <input
+              id="min-title"
+              type="text"
+              required
+              value={form.title}
+              onChange={(e) => setForm({ ...form, title: e.target.value })}
+              className={inputClass}
+            />
           </div>
 
           <div className="space-y-1.5">
@@ -355,7 +344,6 @@ const MinistriesManager = () => {
             <div key={m.id} className="bg-surface rounded-2xl border border-ink/10 p-5 sm:p-6 space-y-4 shadow-sm">
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
-                  <span className="text-xs font-mono text-ink-muted">/ministerios/{m.slug}</span>
                   <h3 className="text-lg font-bold text-ink">{m.title}</h3>
                   <p className="text-sm text-ink-muted mt-1 line-clamp-2">{m.description}</p>
                 </div>

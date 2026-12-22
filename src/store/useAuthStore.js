@@ -3,6 +3,46 @@ import { supabase, isSupabaseConfigured } from '../utils/supabase'
 
 let authSubscription = null
 
+export const ADMIN_IDLE_TIMEOUT_MS = 30 * 60 * 1000 // 30 minutos sin actividad
+export const ADMIN_LAST_ACTIVITY_KEY = 'iccvm_admin_last_activity'
+
+export const recordAdminActivity = (now = Date.now()) => {
+  try {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      window.localStorage.setItem(ADMIN_LAST_ACTIVITY_KEY, String(now))
+    }
+  } catch {
+    // Storage no disponible
+  }
+}
+
+export const clearAdminActivity = () => {
+  try {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      window.localStorage.removeItem(ADMIN_LAST_ACTIVITY_KEY)
+    }
+  } catch {
+    // Storage no disponible
+  }
+}
+
+export const getLastAdminActivity = () => {
+  try {
+    if (typeof window === 'undefined' || !window.localStorage) return null
+    const raw = window.localStorage.getItem(ADMIN_LAST_ACTIVITY_KEY)
+    if (!raw) return null
+    const parsed = Number(raw)
+    return Number.isFinite(parsed) ? parsed : null
+  } catch {
+    return null
+  }
+}
+
+export const isIdleSessionExpired = (lastActivityMs, now = Date.now(), timeoutMs = ADMIN_IDLE_TIMEOUT_MS) => {
+  if (!Number.isFinite(lastActivityMs)) return false
+  return now - lastActivityMs >= timeoutMs
+}
+
 const checkIsAdminUser = async (userId) => {
   if (!userId) return false
   const { data, error } = await supabase
@@ -25,6 +65,9 @@ const useAuthStore = create((set, get) => ({
   isCheckingAuth: true,
   hasInitialized: false,
   authError: null,
+  sessionExpiredReason: null,
+
+  clearSessionExpiredReason: () => set({ sessionExpiredReason: null }),
 
   initialize: async () => {
     if (get().hasInitialized) return
@@ -50,7 +93,26 @@ const useAuthStore = create((set, get) => ({
       if (error) throw error
 
       if (session?.user) {
+        const lastActivity = getLastAdminActivity()
+        if (lastActivity && isIdleSessionExpired(lastActivity)) {
+          await supabase.auth.signOut()
+          clearAdminActivity()
+          set({
+            session: null,
+            user: null,
+            isAdmin: false,
+            isCheckingAuth: false,
+            hasInitialized: true,
+            sessionExpiredReason:
+              'Tu sesión expiró por inactividad (30 minutos). Volvé a iniciar sesión.',
+          })
+          return
+        }
+
         const isAdmin = await checkIsAdminUser(session.user.id)
+        if (isAdmin) {
+          recordAdminActivity()
+        }
         set({
           session: isAdmin ? session : null,
           user: isAdmin ? session.user : null,
@@ -59,6 +121,7 @@ const useAuthStore = create((set, get) => ({
           hasInitialized: true,
         })
       } else {
+        clearAdminActivity()
         set({
           session: null,
           user: null,
@@ -82,10 +145,14 @@ const useAuthStore = create((set, get) => ({
     if (!authSubscription) {
       const { data } = supabase.auth.onAuthStateChange(async (_event, nextSession) => {
         if (!nextSession?.user) {
+          clearAdminActivity()
           set({ session: null, user: null, isAdmin: false, isCheckingAuth: false })
           return
         }
         const isAdmin = await checkIsAdminUser(nextSession.user.id)
+        if (isAdmin && !getLastAdminActivity()) {
+          recordAdminActivity()
+        }
         set({
           session: isAdmin ? nextSession : null,
           user: isAdmin ? nextSession.user : null,
@@ -104,7 +171,7 @@ const useAuthStore = create((set, get) => ({
       throw new Error(msg)
     }
 
-    set({ authError: null })
+    set({ authError: null, sessionExpiredReason: null })
 
     const { data, error } = await supabase.auth.signInWithPassword({
       email: email.trim(),
@@ -122,27 +189,40 @@ const useAuthStore = create((set, get) => ({
 
     if (!isAdmin) {
       await supabase.auth.signOut()
+      clearAdminActivity()
       const msg = 'Tu cuenta no tiene permisos de administrador.'
       set({ session: null, user: null, isAdmin: false, authError: msg })
       throw new Error(msg)
     }
 
+    recordAdminActivity()
     set({
       session: data.session,
       user,
       isAdmin: true,
       isCheckingAuth: false,
       authError: null,
+      sessionExpiredReason: null,
     })
 
     return user
   },
 
-  signOut: async () => {
+  signOut: async ({ reason = null } = {}) => {
+    clearAdminActivity()
     if (isSupabaseConfigured) {
       await supabase.auth.signOut()
     }
-    set({ session: null, user: null, isAdmin: false, authError: null })
+    set({
+      session: null,
+      user: null,
+      isAdmin: false,
+      authError: null,
+      sessionExpiredReason:
+        reason === 'inactivity'
+          ? 'Tu sesión expiró por inactividad (30 minutos). Volvé a iniciar sesión.'
+          : null,
+    })
   },
 }))
 

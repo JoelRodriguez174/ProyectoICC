@@ -5,7 +5,6 @@ import {
   Calendar,
   Clock,
   MapPin,
-  Ticket,
   CalendarDays,
   CalendarPlus,
   Download,
@@ -64,7 +63,6 @@ const EventDetailModal = ({ event, isOpen, onClose }) => {
     category,
     speaker,
     image,
-    price,
     schedule,
     badgeText,
   } = event
@@ -196,23 +194,13 @@ const EventDetailModal = ({ event, isOpen, onClose }) => {
                 </div>
               </div>
             )}
-
-            {price && (
-              <div className="flex items-start gap-3">
-                <Ticket size={18} strokeWidth={1.75} className="text-accent mt-0.5 flex-shrink-0" />
-                <div>
-                  <span className="block text-xs font-medium text-ink-muted">Entrada</span>
-                  <span className="text-sm font-semibold text-ink">{price}</span>
-                </div>
-              </div>
-            )}
           </div>
 
-          {/* Invitados */}
+          {/* Pastor */}
           {speaker && (
             <div className="border-l-4 border-accent pl-4 py-1">
               <span className="block text-xs font-semibold text-accent mb-0.5">
-                Invitados especiales
+                Pastor
               </span>
               <p className="text-base font-bold text-ink">{speaker}</p>
             </div>

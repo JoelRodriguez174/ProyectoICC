@@ -35,7 +35,6 @@ const SpontaneousEventSection = ({ customBgImage, customPastorImage }) => {
     location,
     badgeText,
     speaker,
-    speaker_title,
     image,
     bg_image,
     pastor_image,
@@ -102,7 +101,7 @@ const SpontaneousEventSection = ({ customBgImage, customPastorImage }) => {
                 )}
                 {speaker && (
                   <span className="font-medium text-ink">
-                    <span className="text-ink-muted">{speaker_title || 'Invitados'}: </span>
+                    <span className="text-ink-muted">Pastor: </span>
                     {speaker}
                   </span>
                 )}
